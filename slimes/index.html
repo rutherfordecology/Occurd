@@ -579,98 +579,103 @@
     <button class="icon-btn" data-back="home" aria-label="Back">&#8592;</button>
     <div class="topbar-grow">
       <div class="topbar-title">About</div>
-      <div class="topbar-meta">Slime Moulds Near Me v1.5</div>
+      <div class="topbar-meta">Slime Moulds Near Me v1.8</div>
     </div>
   </div>
   <div class="page prose">
     <h3>What it does</h3>
-    <p>It asks iNaturalist which slime moulds have been recorded near you in the
-       <b>last 20 years</b> &mdash; <b>within 50 km</b> unless you change it &mdash; then
-       sorts them by how often they turn up, so the top of the list is your best bet.
-       Choosing <b>in season now</b> narrows that to what is usually found this month and
-       next; choosing <b>any time of year</b> keeps everything.</p>
-    <p>"Slime mould" here means the whole of the Mycetozoa: the true, plasmodial slime
-       moulds (Myxomycetes) that make up nearly all the records, plus the coral slimes
-       (<i>Ceratiomyxa</i>) and the rarely-seen cellular and protostelid slime moulds.
-       The crusts that appear on lawns are true slime moulds, so they are included. A few
-       unrelated organisms also get called slime moulds and are left out: the acrasids,
-       the plasmodiophorids (such as the one that causes clubroot) and the mostly marine
-       slime nets.</p>
+    <p>The app lists the slime moulds recorded on iNaturalist within <b>50 km</b> of you
+       (adjustable in settings) over the <b>last 20 years</b>, ranked by how often each has
+       been recorded. The species at the top are the ones most likely to be found.
+       <b>In season now</b> limits the list to species usually recorded this month and
+       next; <b>any time of year</b> shows them all.</p>
+    <p>"Slime mould" here means the Mycetozoa. Nearly all records are of the plasmodial
+       slime moulds (Myxomycetes), including the crusts that appear on lawns. The group
+       also includes the coral slimes (<i>Ceratiomyxa</i>) and the rarely seen cellular
+       and protostelid slime moulds. Several unrelated organisms are also called slime
+       moulds and are excluded: the acrasids, the plasmodiophorids (including the cause of
+       clubroot) and the mostly marine slime nets.</p>
 
-    <h3>Why "Needs ID" is on</h3>
-    <p>Slime moulds are hard to get confirmed. Many can only be named for certain under a
-       microscope, so in New Zealand fewer than a third of the records on iNaturalist reach
-       Research Grade. Counting only those leaves most places with a handful of species,
-       so this app counts the "Needs ID" observations too. Untick it in settings if you
-       want only the confirmed ones.</p>
+    <h3>"Needs ID" records</h3>
+    <p>Many slime moulds can only be identified with certainty under a microscope, and in
+       New Zealand fewer than a third of iNaturalist records reach Research Grade. Using
+       only those would leave most areas with very few species, so "Needs ID" records are
+       included by default. They can be turned off in settings.</p>
 
     <h3>How "in season" is worked out</h3>
-    <p>Fruiting bodies, the stage people notice and photograph, come and go with the
-       weather. For each species on your list the app looks at every record within
-       <b>300 km</b>, whatever the year, and asks what share of them fell in this month or
-       the next. Two months out of twelve is a sixth; a species with at least that share is
-       <i>in season</i>, one with half as much again is at its <i>peak</i>, and one with
-       under half its fair share is <i>out of season</i> and left off the in-season list.
-       With fewer than eight records to go on it says <i>season unknown</i> rather than
-       guess, and keeps it on both lists.</p>
-    <p>This is a record of when people found them, not a lab measurement of when they
-       fruit. Records follow observers as well as slime moulds: wet weekends, summer
-       holidays and organised forays all bunch them up. Open any card to see the month
-       by month counts it is based on.</p>
+    <p>Fruiting bodies, the stage that is usually noticed and photographed, appear and
+       disappear with the weather. For each species, the app counts all records within
+       <b>300 km</b>, from any year, and the share that fell in this month or the next. An
+       even spread through the year would put one sixth of records in those two months.
+       A species at or above that share is <i>in season</i>; at one and a half times that
+       share or more, it is at its <i>peak</i>; below half that share, it is <i>out of
+       season</i> and left off the in-season list. Species with fewer than eight records
+       are marked <i>season unknown</i> and kept on both lists.</p>
+    <p>These figures show when people recorded each species, not when it fruits, and
+       observer habits such as weekend outings, holidays and organised forays affect
+       them. Each card shows the monthly counts behind its season.</p>
 
     <h3>Slime conditions (New Zealand only)</h3>
-    <p>Above the list, the app rates the recent weather as <b>good</b>, <b>average</b> or
-       <b>poor</b> for finding slime moulds. It comes from comparing the weather before
-       about 6,700 New Zealand slime mould records with the weather before plant records
-       taken in the same months, which cancels out the days people simply happened to be
-       out walking. No observer counts more than 50 records, so one keen recorder can't
-       tilt it.</p>
-    <p>What showed up: everywhere, a <b>humid past week</b> (more humid than usual for
-       the place and time of year) is the main sign. In the North Island a <b>warmer
-       than usual fortnight</b> helps too; in the South Island, a <b>wetter than usual
-       spell one to two weeks earlier</b>. Records turn up roughly one and a half to two
-       times as often in good conditions as in poor ones. That is a nudge, not a
-       forecast &mdash; a damp gully can be full of them in a dry week.</p>
-    <p>The weather is NASA POWER's daily data for the roughly 50 km grid square you are
-       in, which runs a few days behind, so the rating says which date it is up to. Only
-       the grid square is sent to NASA, never your position. Outside New Zealand the
-       rating is left off, because the model was only fitted to New Zealand records.</p>
+    <p>Above the list, the recent weather is rated <b>good</b>, <b>average</b> or
+       <b>poor</b> for finding slime moulds. The rating comes from a comparison of the
+       weather before about 6,700 New Zealand slime mould records with the weather before
+       plant records from the same months, which allows for the days when people were out
+       recording anyway. Each observer contributes at most 50 records, so no single
+       recorder dominates the result.</p>
+    <p>Across the country, the strongest signal is a <b>more humid than usual past
+       week</b>. In the North Island, a <b>warmer than usual fortnight</b> also helps; in
+       the South Island, a <b>wetter than usual period one to two weeks earlier</b>.
+       Records are about one and a half to two times as frequent in good conditions as in
+       poor ones. The rating is a guide, not a forecast: a damp gully can be productive
+       in a dry week.</p>
+    <p>Weather data are NASA POWER daily values for the grid square of roughly 50 km that
+       contains your location. They run a few days behind, and the rating shows the date
+       it is based on. Only the grid square is sent to NASA, not your position. The rating
+       is not shown outside New Zealand, because the model was fitted only to New Zealand
+       records.</p>
 
     <h3>GBIF records</h3>
-    <p>Many slime moulds were found by specialists long before iNaturalist: dried
-       specimens in fungaria such as New Zealand's PDD collection, and big expert surveys.
-       Those reach the app through <b>GBIF</b>, the Global Biodiversity Information
-       Facility, from <b>any year</b>. GBIF also carries copies of research-grade
-       iNaturalist records, so those are subtracted and only the extra records count.
-       eDNA samples are left out, because there is nothing there to go and find.</p>
-    <p>Species known near you only from GBIF are listed after the ones people have
-       photographed: an expert with a microscope finds things a walker won't. The
-       protostelids and cellular slime moulds, which are only ever seen by culturing
-       samples in a lab, are marked <b>microscopic</b> and come after those. Open a card
-       to see the most recent GBIF records, each linked to its GBIF page and, where the
-       publisher has one, the original record. They have no season, because specimen and
-       survey dates follow collecting trips more than the weather.</p>
+    <p>Many slime mould records predate iNaturalist, including fungarium specimens such as
+       those in New Zealand's PDD collection and the results of specialist surveys. These
+       are added from <b>GBIF</b> (the Global Biodiversity Information Facility), from
+       <b>any year</b>. GBIF also holds copies of research-grade iNaturalist records;
+       these are subtracted so that only additional records are counted. Environmental DNA
+       (eDNA) samples are excluded, as they do not indicate anything that can be found in
+       the field.</p>
+    <p>Species known near you only from GBIF are listed after those recorded on
+       iNaturalist, because many were found by specialists with microscopes.
+       Protostelids and cellular slime moulds, which are only seen by culturing samples in
+       a laboratory, are hidden by default. They can be shown in settings, where they
+       are marked <b>microscopic</b> and listed last. Each card shows the
+       most recent GBIF records, linked to their GBIF pages and, where available, to the
+       original record.</p>
+    <p>Seasons for GBIF-only species come from the collection dates of their GBIF records
+       within 300 km, by the same rule as above. One large expert survey, the Planetary
+       Biodiversity Inventory, is left out of this calculation: its records are dated by
+       when the survey trips ran (in New Zealand almost all in December, March and May),
+       not by when the species fruit.</p>
 
-    <h3>Crowded places</h3>
-    <p>When a search returns more than 25 species the app pulls the radius in until it
-       doesn't, stopping at 1 km. It tells you when it has done this, and you can override
-       it in one tap. If even 1 km is crowded, the list pages 25 at a time.</p>
+    <h3>Busy areas</h3>
+    <p>If a search returns more than 25 species, the app reduces the radius until it
+       returns 25 or fewer, down to a minimum of 1 km. A note says when this has happened,
+       with an option to search the full radius. If there are still more than 25 species
+       at 1 km, the list is shown 25 at a time.</p>
 
     <h3>Obscured records</h3>
-    <p>iNaturalist publishes a randomised position for threatened and sensitive species,
-       and for any observation whose observer chose to hide its location, scattered by up
-       to roughly 25 km. The obscured option in settings runs a second 50 km sweep just for
-       those and lists them at the bottom, marked with a dashed border.</p>
+    <p>iNaturalist shows a randomised position, up to about 25 km from the true one, for
+       threatened and sensitive species and for any observation whose observer has chosen
+       to hide its location. The obscured option in settings runs a second 50 km search
+       for these records and lists them at the bottom, marked with a dashed border.</p>
 
     <h3>Photos</h3>
     <p>Photographs come from iNaturalist and are shown only where the photographer has
-       applied a Creative Commons licence. Each one is credited, and tapping any photo
-       opens it large.</p>
+       applied a Creative Commons licence. Each is credited, and can be tapped to view at
+       full size.</p>
 
     <h3>Your location</h3>
-    <p>Your position never leaves your device un-rounded &mdash; it is snapped to roughly
-       100 m before any search is sent, which makes no difference across a 50 km radius.
-       It is not stored, and it never appears in the address bar.</p>
+    <p>Your position is rounded to about 100 m before any search is sent, which makes no
+       practical difference over a 50 km radius. It is not stored and does not appear in
+       the address bar.</p>
 
     <h3>More from Rutherford Ecology</h3>
     <div class="app-links">
@@ -802,6 +807,14 @@
           to the original record. Untick for iNaturalist only.</small>
         </span>
       </label>
+      <label class="opt-line">
+        <input type="checkbox" id="optMicro">
+        <span>Show microscopic species
+          <small>Off by default. Protostelids and cellular slime moulds are under a millimetre
+          tall and are only ever seen by culturing leaf litter or bark in a lab dish. Tick to
+          list them anyway, at the bottom.</small>
+        </span>
+      </label>
     </div>
 
     <div class="setting">
@@ -883,6 +896,10 @@
   const INAT_TAXON  = 47685;
   const GBIF_TAXON  = 33;
   const GBIF_MICRO_TAXA = [145, 284];   // Protosteliomycetes, Dictyosteliomycetes
+  /* The Planetary Biodiversity Inventory Eumycetozoan Databank: expert survey trips,
+     whose dates (in NZ nearly all December, March and May) say when the trips ran,
+     not when slime moulds fruit. Counted as records, left out of seasons. */
+  const GBIF_SURVEY_DATASET = '85af82a6-f762-11e1-a439-00145eb45e9a';
   const GBIF_INAT_DATASET = '50c9509d-22c7-4a22-a47d-8c48425ef4a7';   // iNat's own copy on GBIF
   /* Everything but MATERIAL_SAMPLE (eDNA: no fruiting body to go and find) and FOSSIL. */
   const GBIF_BASIS = ['PRESERVED_SPECIMEN', 'OBSERVATION', 'HUMAN_OBSERVATION', 'LIVING_SPECIMEN',
@@ -1201,6 +1218,7 @@
 
     if ($('#optGbif').checked) await mergeGbif(list);
     await fetchSeasons(list);
+    if ($('#optGbif').checked) await gbifSeasons(list);
     return list;
   }
 
@@ -1354,15 +1372,15 @@
   /* GBIF, any year. GBIF also republishes research-grade iNaturalist records,
      so the same facet is run on iNat's GBIF dataset alone and subtracted: what is
      left is records iNaturalist doesn't have (fungaria, surveys, other schemes). */
-  function gbifArea() {
-    return '&geoDistance=' + state.lat + ',' + state.lng + ',' + searchKm() + 'km' +
+  function gbifArea(km) {
+    return '&geoDistance=' + state.lat + ',' + state.lng + ',' + (km || searchKm()) + 'km' +
       '&hasCoordinate=true&hasGeospatialIssue=false' + GBIF_BASIS;
   }
 
-  async function gbifFacet(extra) {
+  async function gbifFacet(extra, km) {
     const taxa = /taxonKey=/.test(extra || '') ? '' : '&taxonKey=' + GBIF_TAXON;
     const res = await fetch('https://api.gbif.org/v1/occurrence/search?' + taxa.slice(1) +
-      gbifArea() + (extra || '') + '&limit=0&facet=SCIENTIFIC_NAME&facetLimit=1000');
+      gbifArea(km) + (extra || '') + '&limit=0&facet=SCIENTIFIC_NAME&facetLimit=1000');
     if (!res.ok) throw new Error('GBIF ' + res.status);
     const counts = (((await res.json()).facets || [])[0] || {}).counts || [];
     const byBin = new Map();
@@ -1408,6 +1426,29 @@
        but those are plain to see, so they are exempt. */
     list.forEach(function (s) {
       if (micro.has(s.name) && !/^Ceratiomyxa /.test(s.name)) s.micro = true;
+    });
+  }
+
+  /* Season for species known here only from GBIF, from collection dates within
+     SEASON_KM, the same rule as for iNaturalist records. Only records with a month
+     count; iNat's copies and the survey databank are subtracted. Six facet calls
+     cover the whole list. */
+  async function gbifSeasons(list) {
+    const want = list.filter(s => !s.taxonId);
+    if (!want.length) return;
+    const anyMonth = '&month=1,12';
+    const win = WINDOW.map(m => '&month=' + m).join('');
+    const minus = ['&datasetKey=' + GBIF_INAT_DATASET, '&datasetKey=' + GBIF_SURVEY_DATASET];
+    let f;
+    try {
+      f = await Promise.all([anyMonth, win].flatMap(m => [m].concat(minus.map(d => d + m)))
+        .map(q => gbifFacet(q, SEASON_KM)));
+    } catch (e) { return; }
+    const net = (i, name) => (f[i].get(name) || 0) - (f[i + 1].get(name) || 0) - (f[i + 2].get(name) || 0);
+    want.forEach(function (s) {
+      const n = Math.max(0, net(0, s.name)), k = Math.max(0, Math.min(n, net(3, s.name)));
+      s.season = seasonFrom(n, k);
+      s.season.src = 'gbif';
     });
   }
 
@@ -1564,7 +1605,10 @@
 
   function render() {
     const mode = state.mode;
-    const rows = (state.species || [])
+    const showMicro = $('#optMicro').checked;
+    const pool = (state.species || []).filter(s => showMicro || !s.micro);
+    const microHidden = (state.species || []).length - pool.length;
+    const rows = pool
       .map(function (s) {
         return Object.assign({}, s, { score: s.count * weight(s, mode), _src: s });
       })
@@ -1586,12 +1630,13 @@
             ' years. Try a wider search area in settings.');
     }
 
-    const hidden   = (state.species || []).length - rows.length;
+    const hidden   = pool.length - rows.length;
     const obscured = rows.filter(s => s.obscured).length;
     const gbifOnly = rows.filter(s => !s.obscured && !s.count).length;
     const microOnly = rows.filter(s => !s.obscured && !s.count && s.micro).length;
     const confirmed = rows.length - obscured;
-    const hiddenTxt = hidden > 0 ? ' · ' + hidden + ' out of season hidden' : '';
+    const hiddenTxt = (hidden > 0 ? ' · ' + hidden + ' out of season hidden' : '') +
+      (microHidden > 0 ? ' · ' + microHidden + ' microscopic hidden (see settings)' : '');
 
     let html = '<p class="result-note">' +
       (confirmed > 0
@@ -1700,16 +1745,21 @@
     let body = '';
     if (se.n >= SEASON_MIN_RECS) {
       body += '<div class="body-line"><span class="lbl">Season:</span> ' + se.k + ' of ' + se.n +
-        ' records within ' + SEASON_KM + ' km fell in ' + WINDOW_LABEL + ' (' +
+        (se.src === 'gbif' ? ' dated GBIF records' : ' records') +
+        ' within ' + SEASON_KM + ' km fell in ' + WINDOW_LABEL + ' (' +
         Math.round(100 * se.k / se.n) + '%; an even spread would be 17%).</div>';
     } else if (s.taxonId) {
       body += '<div class="small-src">Only ' + se.n + ' record' + (se.n === 1 ? '' : 's') +
         ' within ' + SEASON_KM + ' km, too few to say when it turns up, so it is listed under both.</div>';
     } else {
-      body += '<div class="small-src">Known here only from GBIF, so there is no season to go on; listed under both.</div>';
+      body += '<div class="small-src">Only ' + se.n + ' dated GBIF record' + (se.n === 1 ? '' : 's') +
+        ' within ' + SEASON_KM + ' km (not counting survey trips), too few to say when it turns up, ' +
+        'so it is listed under both.</div>';
     }
     if (s.taxonId) {
       body += '<div class="month-chart" data-taxon="' + s.taxonId + '"></div>';
+    } else if (se.n > 0) {
+      body += '<div class="month-chart" data-gbif="' + esc(s.name) + '"></div>';
     }
     if (s.obscured) body += '<div class="body-line"><span class="lbl">Obscured:</span> ' +
       'iNaturalist publishes a randomised position for this record, so it could be anywhere within ' +
@@ -1769,12 +1819,26 @@
     const box = $('.month-chart', card);
     if (!box || box.dataset.loaded) return;
     box.dataset.loaded = '1';
+    const gbif = !!box.dataset.gbif;
     try {
-      const res = await fetch('https://api.inaturalist.org/v1/observations/histogram' +
-        '?taxon_id=' + box.dataset.taxon + '&lat=' + state.lat + '&lng=' + state.lng +
-        '&radius=' + SEASON_KM + '&verifiable=true&date_field=observed&interval=month_of_year');
-      if (!res.ok) return;
-      const m = (((await res.json()).results || {}).month_of_year) || {};
+      let m = {};
+      if (gbif) {
+        const base = 'https://api.gbif.org/v1/occurrence/search?scientificName=' +
+          encodeURIComponent(box.dataset.gbif) + gbifArea(SEASON_KM) + '&limit=0&facet=MONTH';
+        const fs = await Promise.all(['', '&datasetKey=' + GBIF_INAT_DATASET, '&datasetKey=' + GBIF_SURVEY_DATASET]
+          .map(async function (d) {
+            const r = await fetch(base + d);
+            if (!r.ok) throw new Error('GBIF ' + r.status);
+            return new Map(((((await r.json()).facets || [])[0] || {}).counts || []).map(c => [+c.name, c.count]));
+          }));
+        for (let i = 1; i <= 12; i++) m[i] = Math.max(0, (fs[0].get(i) || 0) - (fs[1].get(i) || 0) - (fs[2].get(i) || 0));
+      } else {
+        const res = await fetch('https://api.inaturalist.org/v1/observations/histogram' +
+          '?taxon_id=' + box.dataset.taxon + '&lat=' + state.lat + '&lng=' + state.lng +
+          '&radius=' + SEASON_KM + '&verifiable=true&date_field=observed&interval=month_of_year');
+        if (!res.ok) return;
+        m = (((await res.json()).results || {}).month_of_year) || {};
+      }
       const vals = MONTH_ABBR.map(function (_, i) { return m[i + 1] || 0; });
       const max = Math.max.apply(null, vals);
       if (!max) return;
@@ -1788,7 +1852,8 @@
         '<div class="month-lbls">' + MONTH_ABBR.map(function (a, i) {
           return '<span' + (isNow(i) ? ' class="now"' : '') + '>' + a.charAt(0) + '</span>';
         }).join('') + '</div>' +
-        '<div class="small-src">Records by month within ' + SEASON_KM + ' km, any year. This month and next in yellow.</div>';
+        '<div class="small-src">' + (gbif ? 'Dated GBIF records' : 'Records') + ' by month within ' + SEASON_KM +
+        ' km, any year' + (gbif ? ', not counting survey trips' : '') + '. This month and next in yellow.</div>';
     } catch (e) { /* the card still works without the chart */ }
   }
 
