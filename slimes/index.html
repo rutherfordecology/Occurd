@@ -579,7 +579,7 @@
     <button class="icon-btn" data-back="home" aria-label="Back">&#8592;</button>
     <div class="topbar-grow">
       <div class="topbar-title">About</div>
-      <div class="topbar-meta">Slime Moulds Near Me v1.8</div>
+      <div class="topbar-meta">Slime Moulds Near Me v1.9</div>
     </div>
   </div>
   <div class="page prose">
@@ -1800,9 +1800,9 @@
           (s.common ? '<div class="common">' + esc(s.common) + '</div>' : '') +
           '<div class="badges">' +
             (s.count ? '<span class="badge records">' + s.count + ' record' + (s.count === 1 ? '' : 's') +
-              (s.obscured ? ' within 50 km' : ' nearby') + '</span>' : '') +
+              ' on iNat' + (s.obscured ? ' within 50 km' : '') + '</span>' : '') +
             (s.micro ? '<span class="badge micro">Microscopic</span>' : '') +
-            (s.gbifCount ? '<span class="badge gbif">' + (s.count ? '+' : '') + s.gbifCount + ' on GBIF</span>' : '') +
+            (s.gbifCount ? '<span class="badge gbif">' + s.gbifCount + ' record' + (s.gbifCount === 1 ? '' : 's') + ' on GBIF</span>' : '') +
             '<span class="badge ' + se.status + '">' + SEASON_LABEL[se.status] + '</span>' +
             (s.obscured ? '<span class="badge obscured">Location obscured</span>' : '') +
           '</div>' +
