@@ -425,6 +425,15 @@
   .badge.out      { background: rgba(120,140,170,0.22); color: #c4d0e0; }
   .badge.unknown  { background: rgba(253,248,240,0.09); color: rgba(253,248,240,0.5); }
   .badge.obscured { background: rgba(242,134,47,0.2); color: #ffcf9e; border: 1px dashed rgba(242,134,47,0.55); }
+  .badge.gbif     { background: rgba(78,166,153,0.26); color: #c4ece4; }
+  .badge.micro    { background: rgba(253,248,240,0.08); color: rgba(253,248,240,0.6); border: 1px dashed rgba(253,248,240,0.3); }
+  .gbif-list { list-style: none; margin: 8px 0 0; padding: 0; }
+  .gbif-list li { padding: 8px 0; border-top: 1px solid rgba(253,248,240,0.08); }
+  .gbif-list .g-top { font-size: 0.8rem; font-weight: 600; color: rgba(253,248,240,0.85); }
+  .gbif-list .g-sub { font-size: 0.72rem; font-weight: 600; color: rgba(253,248,240,0.5); margin-top: 2px; }
+  .gbif-list .g-links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 4px; }
+  .gbif-list a, .g-all { font-size: 0.74rem; font-weight: 800; color: var(--lichen-2); }
+  .g-all { display: inline-block; margin-top: 6px; }
   .note-obscured  { display: inline-block; margin-top: 6px; color: #ffcf9e; }
   .card.is-obscured { border-style: dashed; border-color: rgba(242,134,47,0.45); }
   .chev { flex-shrink: 0; color: rgba(253,248,240,0.4); font-size: 0.8rem; transition: transform 0.2s; }
@@ -570,7 +579,7 @@
     <button class="icon-btn" data-back="home" aria-label="Back">&#8592;</button>
     <div class="topbar-grow">
       <div class="topbar-title">About</div>
-      <div class="topbar-meta">Slime Moulds Near Me v1.4</div>
+      <div class="topbar-meta">Slime Moulds Near Me v1.5</div>
     </div>
   </div>
   <div class="page prose">
@@ -626,6 +635,21 @@
        in, which runs a few days behind, so the rating says which date it is up to. Only
        the grid square is sent to NASA, never your position. Outside New Zealand the
        rating is left off, because the model was only fitted to New Zealand records.</p>
+
+    <h3>GBIF records</h3>
+    <p>Many slime moulds were found by specialists long before iNaturalist: dried
+       specimens in fungaria such as New Zealand's PDD collection, and big expert surveys.
+       Those reach the app through <b>GBIF</b>, the Global Biodiversity Information
+       Facility, from <b>any year</b>. GBIF also carries copies of research-grade
+       iNaturalist records, so those are subtracted and only the extra records count.
+       eDNA samples are left out, because there is nothing there to go and find.</p>
+    <p>Species known near you only from GBIF are listed after the ones people have
+       photographed: an expert with a microscope finds things a walker won't. The
+       protostelids and cellular slime moulds, which are only ever seen by culturing
+       samples in a lab, are marked <b>microscopic</b> and come after those. Open a card
+       to see the most recent GBIF records, each linked to its GBIF page and, where the
+       publisher has one, the original record. They have no season, because specimen and
+       survey dates follow collecting trips more than the weather.</p>
 
     <h3>Crowded places</h3>
     <p>When a search returns more than 25 species the app pulls the radius in until it
@@ -771,9 +795,11 @@
         </span>
       </label>
       <label class="opt-line">
-        <input type="checkbox" id="optGbif">
-        <span>Also check GBIF
-          <small>Adds herbarium and survey specimens that never made it to iNaturalist. A little slower.</small>
+        <input type="checkbox" id="optGbif" checked>
+        <span>Include GBIF records
+          <small>On by default. Adds fungarium specimens, expert surveys and other records from
+          GBIF, from any year, that aren't on iNaturalist. Each one links to its GBIF page and
+          to the original record. Untick for iNaturalist only.</small>
         </span>
       </label>
     </div>
@@ -856,6 +882,12 @@
      records between them. Checked against both APIs, November 2026. */
   const INAT_TAXON  = 47685;
   const GBIF_TAXON  = 33;
+  const GBIF_MICRO_TAXA = [145, 284];   // Protosteliomycetes, Dictyosteliomycetes
+  const GBIF_INAT_DATASET = '50c9509d-22c7-4a22-a47d-8c48425ef4a7';   // iNat's own copy on GBIF
+  /* Everything but MATERIAL_SAMPLE (eDNA: no fruiting body to go and find) and FOSSIL. */
+  const GBIF_BASIS = ['PRESERVED_SPECIMEN', 'OBSERVATION', 'HUMAN_OBSERVATION', 'LIVING_SPECIMEN',
+                      'MACHINE_OBSERVATION', 'MATERIAL_CITATION', 'OCCURRENCE']
+                     .map(b => '&basisOfRecord=' + b).join('');
   const MAX_PAGES   = 5;              // 200/page — a very generous ceiling
 
   /* Season is judged from every verifiable record of a species within this
@@ -1319,40 +1351,129 @@
     return filled;
   }
 
-  async function mergeGbif(list) {
-    const y1 = new Date().getFullYear();
-    const url = 'https://api.gbif.org/v1/occurrence/search' +
-      '?taxonKey=' + GBIF_TAXON +
-      '&geoDistance=' + state.lat + ',' + state.lng + ',' + searchKm() + 'km' +
-      '&year=' + (y1 - YEARS_BACK) + ',' + y1 +
-      '&hasCoordinate=true&hasGeospatialIssue=false' +
-      '&limit=0&facet=SCIENTIFIC_NAME&facetLimit=300';
-    let counts;
-    try {
-      const res = await fetch(url);
-      if (!res.ok) return;
-      const json = await res.json();
-      counts = ((json.facets || [])[0] || {}).counts || [];
-    } catch (e) { return; }
+  /* GBIF, any year. GBIF also republishes research-grade iNaturalist records,
+     so the same facet is run on iNat's GBIF dataset alone and subtracted: what is
+     left is records iNaturalist doesn't have (fungaria, surveys, other schemes). */
+  function gbifArea() {
+    return '&geoDistance=' + state.lat + ',' + state.lng + ',' + searchKm() + 'km' +
+      '&hasCoordinate=true&hasGeospatialIssue=false' + GBIF_BASIS;
+  }
 
-    const byName = new Map(list.map(s => [s.name, s]));
+  async function gbifFacet(extra) {
+    const taxa = /taxonKey=/.test(extra || '') ? '' : '&taxonKey=' + GBIF_TAXON;
+    const res = await fetch('https://api.gbif.org/v1/occurrence/search?' + taxa.slice(1) +
+      gbifArea() + (extra || '') + '&limit=0&facet=SCIENTIFIC_NAME&facetLimit=1000');
+    if (!res.ok) throw new Error('GBIF ' + res.status);
+    const counts = (((await res.json()).facets || [])[0] || {}).counts || [];
+    const byBin = new Map();
     counts.forEach(function (c) {
       const parts = String(c.name).split(/\s+/);
       if (parts.length < 2 || !/^[a-z-]+$/.test(parts[1])) return;   // genus-only row
       const bin = parts[0] + ' ' + parts[1];
+      byBin.set(bin, (byBin.get(bin) || 0) + c.count);
+    });
+    return byBin;
+  }
+
+  async function mergeGbif(list) {
+    let all, inat, micro;
+    try {
+      [all, inat, micro] = await Promise.all([
+        gbifFacet(''),
+        gbifFacet('&datasetKey=' + GBIF_INAT_DATASET),
+        gbifFacet(GBIF_MICRO_TAXA.map(k => '&taxonKey=' + k).join(''))
+      ]);
+    } catch (e) { state.gbifFailed = true; return; }
+    state.gbifFailed = false;
+
+    const byName = new Map(list.map(s => [s.name, s]));
+    all.forEach(function (n, bin) {
+      const other = n - (inat.get(bin) || 0);
+      if (other <= 0) return;
       const hit = byName.get(bin);
       if (hit) {
         if (hit.sources.indexOf('GBIF') === -1) hit.sources.push('GBIF');
-        hit.gbifCount = c.count;
+        hit.gbifCount = other;
       } else {
         const rec = {
           name: bin, common: '', rank: 'species', taxonId: null,
-          count: c.count, photo: null, sources: ['GBIF'], gbifCount: c.count
+          count: 0, photo: null, sources: ['GBIF'], gbifCount: other
         };
         byName.set(bin, rec);
         list.push(rec);
       }
     });
+    /* Protostelids and dictyostelids are only seen by culturing samples under a
+       microscope. GBIF files the coral slimes (Ceratiomyxa) with the protostelids,
+       but those are plain to see, so they are exempt. */
+    list.forEach(function (s) {
+      if (micro.has(s.name) && !/^Ceratiomyxa /.test(s.name)) s.micro = true;
+    });
+  }
+
+  const BASIS_LABEL = {
+    PRESERVED_SPECIMEN: 'Specimen', LIVING_SPECIMEN: 'Living culture', OBSERVATION: 'Observation',
+    HUMAN_OBSERVATION: 'Observation', MACHINE_OBSERVATION: 'Observation',
+    MATERIAL_CITATION: 'Published record', OCCURRENCE: 'Record'
+  };
+
+  function httpUrl(u) { return typeof u === 'string' && /^https?:\/\//i.test(u) ? u : ''; }
+
+  async function yearFacet(url) {
+    const res = await fetch(url + '&limit=0&facet=YEAR&facetLimit=400');
+    if (!res.ok) throw new Error('GBIF ' + res.status);
+    return new Map(((((await res.json()).facets || [])[0] || {}).counts || []).map(c => [+c.name, c.count]));
+  }
+
+  /* The GBIF records behind a card, newest first, each linked to GBIF and to
+     the publisher's own page where there is one. GBIF search can't sort by
+     date, so a year facet finds the most recent years first. */
+  async function loadGbifRecords(card) {
+    const box = $('.gbif-recs', card);
+    if (!box || box.dataset.loaded) return;
+    box.dataset.loaded = '1';
+    const base = 'https://api.gbif.org/v1/occurrence/search?scientificName=' +
+      encodeURIComponent(box.dataset.name) + gbifArea();
+    try {
+      const [ya, yi] = await Promise.all([yearFacet(base), yearFacet(base + '&datasetKey=' + GBIF_INAT_DATASET)]);
+      const years = Array.from(ya, ([y, n]) => ({ y: y, n: n - (yi.get(y) || 0) }))
+        .filter(c => c.n > 0).sort((p, q) => q.y - p.y);
+      if (!years.length) return;
+      let need = 8, lo = years[0].y;
+      const hi = years[0].y;
+      for (const c of years) { lo = c.y; need -= c.n; if (need <= 0) break; }
+      const res = await fetch(base + '&year=' + lo + ',' + hi + '&limit=100');
+      if (!res.ok) return;
+      const recs = ((await res.json()).results || [])
+        .filter(r => r.datasetKey !== GBIF_INAT_DATASET)
+        .sort((p, q) => String(q.eventDate || q.year || '').localeCompare(String(p.eventDate || p.year || '')))
+        .slice(0, 8);
+      if (!recs.length) return;
+
+      const total = years.reduce((t, c) => t + c.n, 0);
+      const oldest = years[years.length - 1].y;
+      const allUrl = 'https://www.gbif.org/occurrence/search?q=&taxon_key=' + (recs[0].taxonKey || '') +
+        '&geo_distance=' + state.lat + ',' + state.lng + ',' + searchKm() + 'km';
+      box.innerHTML = '<div class="body-line"><span class="lbl">GBIF:</span> ' + total +
+        ' record' + (total === 1 ? '' : 's') + ' within ' + fmtKm(searchKm()) + ' not on iNaturalist (' +
+        (oldest < hi ? oldest + '&ndash;' + hi : hi) + ')' + (total > 1 ? '. Most recent first:' : ':') + '</div>' +
+        '<ul class="gbif-list">' + recs.map(function (r) {
+          const date = String(r.eventDate || r.year || '').slice(0, 10) || 'Undated';
+          const what = [BASIS_LABEL[r.basisOfRecord] || 'Record',
+                        r.catalogNumber || r.institutionCode || ''].filter(Boolean).join(' ');
+          const who = Array.isArray(r.recordedBy) ? r.recordedBy.join(', ') : (r.recordedBy || '');
+          const place = r.locality || r.stateProvince || '';
+          const orig = httpUrl(r.references) || httpUrl(r.occurrenceID);
+          return '<li><div class="g-top"><b>' + esc(date) + '</b> · ' + esc(what) + '</div>' +
+            ((who || place) ? '<div class="g-sub">' + esc([who, place].filter(Boolean).join(' · ')) + '</div>' : '') +
+            '<div class="g-links"><a href="https://www.gbif.org/occurrence/' + r.key +
+            '" target="_blank" rel="noopener">GBIF record ↗</a>' +
+            (orig ? '<a href="' + esc(orig) + '" target="_blank" rel="noopener">Original record ↗</a>' : '') +
+            '</div></li>';
+        }).join('') + '</ul>' +
+        (total > recs.length ? '<a class="g-all" href="' + esc(allUrl) + '" target="_blank" rel="noopener">All ' +
+          total + ' on GBIF ↗</a>' : '');
+    } catch (e) { /* the card still works without the list */ }
   }
 
   // ── Lightbox ────────────────────────────────────────────────────────────
@@ -1449,9 +1570,11 @@
       })
       .filter(function (s) { return inMode(s, mode); })
       .sort(function (a, b) {
-        return (a.obscured ? 1 : 0) - (b.obscured ? 1 : 0)
+        // photographed species, then GBIF-only, then microscopic GBIF-only, then obscured
+        const grp = x => x.obscured ? 3 : x.count ? 0 : x.micro ? 2 : 1;
+        return grp(a) - grp(b)
             || b.score - a.score
-            || b.count - a.count;
+            || (b.gbifCount || 0) - (a.gbifCount || 0);
       });
 
     if (!rows.length) {
@@ -1465,6 +1588,8 @@
 
     const hidden   = (state.species || []).length - rows.length;
     const obscured = rows.filter(s => s.obscured).length;
+    const gbifOnly = rows.filter(s => !s.obscured && !s.count).length;
+    const microOnly = rows.filter(s => !s.obscured && !s.count && s.micro).length;
     const confirmed = rows.length - obscured;
     const hiddenTxt = hidden > 0 ? ' · ' + hidden + ' out of season hidden' : '';
 
@@ -1475,6 +1600,12 @@
             ? 'Ordered by records near here, weighted by how much each leans to ' + WINDOW_LABEL + '.'
             : 'Ordered by how often each has been recorded near here.')
         : 'Nothing pinned down within ' + fmtKm(searchKm()) + hiddenTxt + '.') +
+      (gbifOnly > 0
+        ? '<br>' + gbifOnly + ' of them known here only from GBIF (fungarium specimens, surveys and ' +
+          'other schemes, any year), listed after the ones people photograph' +
+          (microOnly ? '; ' + microOnly + ' of those are microscopic and come last' : '') + '.'
+        : '') +
+      (state.gbifFailed && $('#optGbif').checked ? '<br>GBIF did not answer, so only iNaturalist is shown.' : '') +
       (obscured > 0
         ? '<br><span class="note-obscured">' + (confirmed > 0 ? 'Plus ' : '') + obscured +
           ' with obscured locations, listed last &mdash; recorded within 50 km, but iNaturalist ' +
@@ -1539,7 +1670,7 @@
       h.addEventListener('click', function () {
         const card = h.parentElement;
         card.classList.toggle('open');
-        if (card.classList.contains('open')) { loadObs(card); loadMonths(card); }
+        if (card.classList.contains('open')) { loadObs(card); loadMonths(card); loadGbifRecords(card); }
       });
     });
   }
@@ -1585,6 +1716,11 @@
       'roughly 25 km of where it is plotted. Worth knowing about rather than worth walking to.</div>';
     if (s.photo && s.photo.attribution) body += '<div class="small-src">Photo: ' + esc(s.photo.attribution) + '</div>';
 
+    if (s.micro) body += '<div class="body-line"><span class="lbl">Microscopic:</span> ' +
+      'a protostelid or cellular slime mould, under a millimetre tall. These are found by ' +
+      'culturing leaf litter or bark in a lab dish, not by looking on a log.</div>';
+    if (s.gbifCount) body += '<div class="gbif-recs" data-name="' + esc(s.name) + '"></div>';
+
     const linkRadius = s.obscured ? WIDE_KM : searchKm();
     body += '<div class="obs-strip" data-taxon="' + (s.taxonId || '') +
             '" data-radius="' + linkRadius + '"></div>';
@@ -1593,7 +1729,8 @@
       ? 'https://www.inaturalist.org/observations?taxon_id=' + s.taxonId +
         '&lat=' + state.lat + '&lng=' + state.lng + '&radius=' + linkRadius +
         '&d1=' + sinceDate()
-      : 'https://www.inaturalist.org/search?q=' + encodeURIComponent(s.name);
+      : 'https://www.gbif.org/occurrence/search?q=' + encodeURIComponent(s.name) +
+        '&geo_distance=' + state.lat + ',' + state.lng + ',' + searchKm() + 'km';
 
     body += '<div class="card-links">' +
       '<a class="link-btn gold" href="' + esc(obsUrl) + '" target="_blank" rel="noopener">Records near here ↗</a>' +
@@ -1612,12 +1749,12 @@
           '<div class="sci">' + esc(s.name) + '</div>' +
           (s.common ? '<div class="common">' + esc(s.common) + '</div>' : '') +
           '<div class="badges">' +
-            '<span class="badge records">' + s.count + ' record' + (s.count === 1 ? '' : 's') +
-              (s.obscured ? ' within 50 km' : ' nearby') + '</span>' +
+            (s.count ? '<span class="badge records">' + s.count + ' record' + (s.count === 1 ? '' : 's') +
+              (s.obscured ? ' within 50 km' : ' nearby') + '</span>' : '') +
+            (s.micro ? '<span class="badge micro">Microscopic</span>' : '') +
+            (s.gbifCount ? '<span class="badge gbif">' + (s.count ? '+' : '') + s.gbifCount + ' on GBIF</span>' : '') +
             '<span class="badge ' + se.status + '">' + SEASON_LABEL[se.status] + '</span>' +
             (s.obscured ? '<span class="badge obscured">Location obscured</span>' : '') +
-            (s.sources.indexOf('GBIF') > -1 && s.sources.length === 1
-              ? '<span class="badge">GBIF only</span>' : '') +
           '</div>' +
         '</div>' +
         '<div class="chev">▾</div>' +
