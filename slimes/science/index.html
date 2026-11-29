@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mycetozoa: local occurrence &mdash; Rutherford Ecology</title>
+<meta name="description" content="Recorded occurrence, seasonality and recent weather for Mycetozoa around a selected locality, presented as tables and figures.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink: #111; --mid: #555; --rule: #111; --hair: #c9c9c9; --shade: #f3f3f3; --link: #1a3e6e; color-scheme: light; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: #fff; color: var(--ink); font: 400 1rem/1.55 'Source Serif 4', Georgia, 'Times New Roman', serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 28px 16px 48px; }
+  a { color: var(--link); }
+  h1 { font-size: clamp(1.4rem, 5.4vw, 1.85rem); font-weight: 600; line-height: 1.22; }
+  .byline { margin-top: 8px; font-size: 0.9rem; }
+  .status-line { font-size: 0.82rem; color: var(--mid); margin-top: 2px; }
+  .summary { margin-top: 16px; padding: 12px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-size: 0.93rem; }
+  .summary b { font-weight: 600; }
+  h2 { font-size: 1.08rem; font-weight: 600; margin: 34px 0 10px; }
+  h3 { font-size: 0.98rem; font-weight: 600; font-style: italic; margin: 18px 0 4px; }
+  p { margin-bottom: 9px; }
+
+  figure { margin: 12px 0 18px; }
+  figcaption, caption { font-size: 0.85rem; line-height: 1.45; text-align: left; }
+  figcaption { margin-top: 7px; }
+  .lab { font-weight: 600; }
+  .lead { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+  #map { height: 340px; border: 1px solid var(--rule); }
+  .leaflet-tile-pane { filter: grayscale(1) contrast(1.05); }
+  .leaflet-container { font-family: inherit; }
+
+  button, select { font: inherit; font-size: 0.9rem; color: var(--ink); background: #fff; border: 1px solid var(--rule); border-radius: 0; padding: 6px 12px; cursor: pointer; }
+  button:hover:not([disabled]) { background: var(--shade); }
+  button[disabled] { color: #999; border-color: var(--hair); cursor: default; }
+  button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .linklike { border: 0; padding: 0; background: none; color: var(--link); text-decoration: underline; font-size: inherit; }
+  .linklike:hover:not([disabled]) { background: none; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  fieldset { border: 0; border-top: 1px solid var(--hair); margin-top: 14px; padding-top: 10px; font-size: 0.9rem; }
+  legend { font-weight: 600; padding-right: 8px; }
+  fieldset label { display: flex; gap: 8px; align-items: baseline; margin-top: 6px; }
+  .msg { font-size: 0.9rem; color: var(--mid); margin-top: 10px; }
+
+  /* Tables in the usual three-rule style. */
+  .scroll { overflow-x: auto; }
+  @media (max-width: 480px) {
+    table { font-size: 0.8rem; }
+    th, td { padding-left: 3px; padding-right: 3px; }
+    .wx { font-size: 0.74rem; }
+    .wx tbody th { min-width: 6rem; }
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums lining-nums; }
+  caption { caption-side: top; padding-bottom: 8px; }
+  thead th { border-top: 2px solid var(--rule); border-bottom: 1px solid var(--rule); font-weight: 600; vertical-align: bottom; }
+  th, td { text-align: left; padding: 5px 6px; vertical-align: top; }
+  th.num, td.num { text-align: right; }
+  tbody tr:last-child > * { border-bottom: 2px solid var(--rule); }
+  tbody th { font-weight: 400; }
+  .taxon { font-style: italic; }
+  tr.sp { cursor: pointer; }
+  tr.sp:hover > * { background: var(--shade); }
+  tr.sp button { border: 0; padding: 0; background: none; text-align: left; font-size: inherit; }
+  tr.detail > td { background: #fafafa; padding: 10px 8px 14px; border-bottom: 1px solid var(--hair); }
+  .note { font-size: 0.8rem; color: var(--mid); margin-top: 6px; line-height: 1.45; }
+
+  .chart { width: 100%; max-width: 30rem; height: auto; display: block; }
+  .chart text { font-family: inherit; font-size: 11px; fill: var(--ink); }
+
+  .plate { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+  .panel { position: relative; aspect-ratio: 1; padding: 0; border: 1px solid var(--rule); overflow: hidden; background: var(--shade); }
+  .panel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .panel span { position: absolute; left: 0; top: 0; background: #fff; padding: 0 5px; font-size: 0.8rem; font-weight: 600; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+
+  .pager { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 0.85rem; }
+  ol.notes { padding-left: 1.2rem; font-size: 0.9rem; }
+  footer { margin-top: 36px; border-top: 1px solid var(--rule); padding-top: 10px; font-size: 0.82rem; color: var(--mid); }
+
+  dialog { margin: auto; border: 1px solid var(--rule); padding: 12px; max-width: min(94vw, 900px); }
+  dialog::backdrop { background: rgba(0,0,0,0.75); }
+  dialog img { display: block; max-width: 100%; max-height: 72vh; margin: 0 auto; }
+  dialog p { font-size: 0.85rem; margin: 8px 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Recorded occurrence of Mycetozoa around a selected locality</h1>
+    <p class="byline">Rutherford Ecology</p>
+    <p class="status-line">Version 1.0. Generated on request from public data. Not peer reviewed.</p>
+    <figure>
+      <img class="lead" src="stemonitis.webp" width="930" height="634"
+           alt="Two clusters of brown, cylindrical sporangia on thin black stalks, rising from decaying wood.">
+      <figcaption><span class="lab">Figure 1.</span> Sporangia of a stemonitid slime mould (appearance consistent with
+        <span class="taxon">Stemonitis</span>; identification not verified), borne on dark stalks above decaying wood.
+        Illustrative only; not a record from the selected locality. Photograph released under
+        <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</figcaption>
+    </figure>
+    <p class="summary" id="summary"><b>Summary.</b> For a locality chosen in Fig. 2, this page tabulates the
+      species of Mycetozoa (slime moulds) recorded nearby, the timing of those records within the year, and,
+      in New Zealand, recent weather relative to that associated with observation. No query has yet been run.</p>
+  </header>
+
+  <h2>1. Locality and query parameters</h2>
+  <figure>
+    <div id="map" role="application" aria-label="Map for selecting the locality"></div>
+    <figcaption><span class="lab">Figure 2.</span> <span id="mapCaption">Locality selection. Select a point on the map, or use the position reported by the device.</span>
+      Basemap &copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a> contributors.</figcaption>
+  </figure>
+
+  <fieldset>
+    <legend>Parameters</legend>
+    <label>Search radius, <i>r</i> <select id="optRadius"></select></label>
+    <label><input type="checkbox" id="optNeedsId" checked> Include observations awaiting identification (&ldquo;Needs ID&rdquo;)</label>
+    <label><input type="checkbox" id="optGbif"> Include GBIF occurrence records</label>
+    <label><input type="checkbox" id="optObscured"> Include coordinate-obscured observations within 50 km</label>
+  </fieldset>
+  <div class="controls">
+    <button type="button" id="btnLocate">Use device position</button>
+    <button type="button" id="btnRun" disabled>Run query</button>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+
+  <section id="weather" hidden>
+    <h2>2. Antecedent weather</h2>
+    <div id="weatherBody"></div>
+  </section>
+
+  <section id="results" hidden>
+    <h2>3. Recorded species</h2>
+    <div class="controls">
+      <button type="button" data-mode="any" aria-pressed="true">All species</button>
+      <button type="button" data-mode="season" aria-pressed="false" id="btnSeason">Seasonal subset</button>
+    </div>
+    <p class="msg" id="shrink" hidden></p>
+    <div id="tableWrap"></div>
+    <div id="plate"></div>
+  </section>
+
+  <section>
+    <h2>4. Methods</h2>
+    <h3>4.1 Occurrence records</h3>
+    <p>Species counts are requested from the <a href="https://api.inaturalist.org/v1/docs/">iNaturalist API</a> for
+      Mycetozoa (taxon 47685) within <i>r</i> of the locality, for observations dated within the past 20 years.
+      Research Grade observations are included, together with &ldquo;Needs ID&rdquo; observations unless excluded;
+      casual-grade observations are not. Identifications coarser than species are omitted from the table. Many
+      species in this group require microscopy for confirmation, and identifications here have not been
+      independently verified.</p>
+    <p>If <i>r</i> &le; 50 km and more than 25 taxa are returned, the radius is reduced (to no less than 1 km) until
+      25 or fewer remain. The reduction is reported above Table 2 and can be overridden.</p>
+    <p>Optionally, records are added from the <a href="https://techdocs.gbif.org/en/openapi/">GBIF occurrence API</a>
+      (taxon 33). GBIF republishes many iNaturalist observations, so counts from the two sources are not added:
+      a GBIF count is shown only for species absent from the iNaturalist result.</p>
+    <p>iNaturalist randomises the published position of some observations by up to roughly 25 km. The optional
+      obscured-record query searches 50 km for these and lists additional species separately, at the foot of the table.</p>
+
+    <h3>4.2 Seasonality</h3>
+    <p>For each species, all verifiable iNaturalist observations within 300 km (all years) are counted
+      (<i>N</i>), as are those falling in the current and following calendar months (<i>n</i>). The ratio
+      <i>R</i> = (<i>n</i>/<i>N</i>) / (2/12) compares that share with a uniform distribution through the year.
+      Classes: peak, <i>R</i> &ge; 1.5; present, 0.5 &le; <i>R</i> &lt; 1.5; low, <i>R</i> &lt; 0.5;
+      insufficient data, <i>N</i> &lt; 8. The seasonal subset omits the low class and orders species by local count
+      multiplied by <i>R</i> (bounded to 0.5&ndash;2.5; 0.6 where data are insufficient). <i>N</i> and <i>n</i>
+      reflect when observers recorded, not only when sporocarps were present. They are not corrected for effort.</p>
+
+    <h3>4.3 Weather classification (New Zealand only)</h3>
+    <p>Logistic regression, fitted separately for the North and South Islands, comparing New Zealand iNaturalist
+      records of Mycetozoa (cases) with plant records matched by year and month (controls), with no observer
+      contributing more than 50 records of a group. Covariates for place and day of year were included. The
+      classification uses three weather anomalies relative to the long-term normal for the grid cell and day of
+      year: mean relative humidity over the preceding 7 days; total rainfall 8&ndash;14 days before; and mean
+      temperature over the preceding 14 days. The weather component of the linear predictor is divided at its
+      30th and 70th percentiles into unfavourable, intermediate and favourable.</p>
+    <p>Weather is from <a href="https://power.larc.nasa.gov/">NASA POWER</a> daily data on a grid of 0.5&deg;
+      latitude by 0.625&deg; longitude, with a lag of several days. It describes regional conditions, not the
+      microclimate of a substrate. Discrimination is weak: in the exploratory analysis from which this model
+      derives, using a larger set of weather predictors, area under the ROC curve on held-out years was about
+      0.55&ndash;0.56. The class should not be read as a forecast.</p>
+
+    <h3>4.4 Location privacy</h3>
+    <p>The locality is rounded to three decimal places (about 100 m) before any query is sent and is not stored by
+      this page. The weather request carries only the centre of the grid cell. Map tiles are requested from
+      OpenStreetMap for the area displayed.</p>
+  </section>
+
+  <footer>
+    Data: iNaturalist; GBIF; NASA POWER; OpenStreetMap. Photographs are shown only where published under a
+    Creative Commons licence, and are credited individually.<br>
+    <a href="../">Standard version of this tool</a> &middot;
+    <a href="https://www.rutherfordecology.co.nz/">Rutherford Ecology</a> &middot;
+    <a href="https://buymeacoffee.com/rutherfordecology">Support this work</a>
+  </footer>
+</main>
+
+<dialog id="viewer" aria-label="Photograph">
+  <img id="vImg" alt="">
+  <p id="vCap"></p>
+  <div class="controls">
+    <button type="button" id="vPrev">Previous</button>
+    <button type="button" id="vNext">Next</button>
+    <button type="button" id="vClose">Close</button>
+  </div>
+</dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="../conditions.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* Query logic and thresholds mirror ../index.html; change both together. */
+  const RADIUS_STEPS = [0.1, 0.2, 0.3, 0.5, 1, 2, 3, 5, 10, 25, 50, 60, 75, 100, 125, 150, 200, 250, 300, 400, 500];
+  const WIDE_KM = 50, YEARS_BACK = 20, INAT_TAXON = 47685, GBIF_TAXON = 33, MAX_PAGES = 5;
+  const SEASON_KM = 300, SEASON_MIN_RECS = 8, SEASON_EXPECTED = 2 / 12;
+  const PAGE_SIZE = 25, MIN_AUTO_KM = 1, AUTO_SHRINK_MAX_KM = 50;
+  const CC_LICENSES = 'cc0,cc-by,cc-by-nc,cc-by-sa,cc-by-nc-sa,cc-by-nd,cc-by-nc-nd';
+  const SPECIES_RANKS = new Set(['species', 'subspecies', 'variety', 'form', 'hybrid']);
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const NOW_MONTH = new Date().getMonth() + 1;
+  const WINDOW = [NOW_MONTH, NOW_MONTH % 12 + 1];
+  const WINDOW_LABEL = MONTHS[WINDOW[0] - 1] + '–' + MONTHS[WINDOW[1] - 1];
+  const SEASON_LABEL = { peak: 'peak', in: 'present', out: 'low', unknown: 'insufficient data' };
+
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fmtKm = km => km < 1 ? Math.round(km * 1000) + ' m' : (+km.toFixed(1)) + ' km';
+  const num = n => n.toLocaleString('en-NZ');
+  const coarse = n => Math.round(n * 1000) / 1000;
+  const longDate = d => d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+
+  /* `q` holds the parameters of the query on screen, so that edits to the form
+     don't change the meaning of results already displayed. */
+  let picked = null, q = null, species = [], coarseRecords = 0, mode = 'any', page = 0, run = 0, photoGen = 0;
+
+  $('#btnSeason').textContent = 'Seasonal subset (' + WINDOW_LABEL + ')';
+  RADIUS_STEPS.forEach(function (km) {
+    $('#optRadius').add(new Option(fmtKm(km), km, km === 50, km === 50));
+  });
+
+  // ── Figure 2: locality ──────────────────────────────────────────────────
+  const map = L.map('map', { worldCopyJump: true, scrollWheelZoom: false }).setView([-41, 173], 4);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+  L.control.scale({ imperial: false }).addTo(map);
+  let marker = null, ring = null;
+
+  function setPoint(latlng) {
+    const p = L.latLng(latlng).wrap();
+    picked = { lat: coarse(p.lat), lng: coarse(p.lng) };
+    if (marker) map.removeLayer(marker);
+    marker = L.circleMarker(latlng, { radius: 5, color: '#000', weight: 2, fillColor: '#000', fillOpacity: 1 }).addTo(map);
+    $('#btnRun').disabled = false;
+    $('#msg').textContent = 'Point selected. Run the query to update the results.';
+  }
+  map.on('click', e => setPoint(e.latlng));
+
+  $('#btnLocate').addEventListener('click', function () {
+    if (!navigator.geolocation) { $('#msg').textContent = 'Device position is not available. Select a point on the map.'; return; }
+    $('#msg').textContent = 'Requesting device position…';
+    navigator.geolocation.getCurrentPosition(function (p) {
+      const at = [p.coords.latitude, p.coords.longitude];
+      map.setView(at, 10);
+      setPoint(at);
+    }, function () {
+      $('#msg').textContent = 'Device position was not provided. Select a point on the map.';
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  });
+
+  // ── Query ───────────────────────────────────────────────────────────────
+  const quality = () => '&quality_grade=' + (q.needsId ? 'research,needs_id' : 'research');
+  const since = () => (new Date().getFullYear() - YEARS_BACK) + '-01-01';
+  const countsUrl = (radius, extra) => 'https://api.inaturalist.org/v1/observations/species_counts?taxon_id=' + INAT_TAXON +
+    '&lat=' + q.lat + '&lng=' + q.lng + '&radius=' + radius + '&d1=' + since() + quality() + extra;
+
+  async function json(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(res.status);
+    return res.json();
+  }
+
+  async function chooseRadius() {
+    if (q.keepWide || q.want > AUTO_SHRINK_MAX_KM) return q.want;
+    const count = async km => (await json(countsUrl(km, '&per_page=1'))).total_results || 0;
+    const total = await count(q.want);
+    if (total <= PAGE_SIZE) return q.want;
+    let lo = RADIUS_STEPS.indexOf(MIN_AUTO_KM), hi = RADIUS_STEPS.indexOf(q.want);
+    if (lo < 0 || hi <= lo) return q.want;
+    let best = lo;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (await count(RADIUS_STEPS[mid]) <= PAGE_SIZE) { best = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    if (RADIUS_STEPS[best] !== q.want) q.shrunkFrom = total;
+    return RADIUS_STEPS[best];
+  }
+
+  function usablePhoto(p) {
+    if (!p || !p.license_code) return null;
+    const med = p.medium_url || p.square_url || (p.url ? p.url.replace(/\/(square|small)\./, '/medium.') : null);
+    if (!med) return null;
+    return { thumb: med, large: p.large_url || med.replace(/\/(medium|small|square)\./, '/large.'), credit: p.attribution || '' };
+  }
+
+  async function fetchInat(radius, extra, onCoarse) {
+    const out = [];
+    for (let p = 1; p <= MAX_PAGES; p++) {
+      const rows = (await json(countsUrl(radius, extra + '&per_page=200&page=' + p))).results || [];
+      rows.forEach(function (r) {
+        const t = r.taxon || {};
+        if (!t.name) return;
+        if (t.rank_level != null ? t.rank_level > 10 : !SPECIES_RANKS.has(t.rank)) {
+          if (onCoarse) onCoarse(r.count || 0);
+          return;
+        }
+        out.push({ name: t.name, id: t.id, count: r.count || 0, photo: usablePhoto(t.default_photo), source: 'iNaturalist' });
+      });
+      if (rows.length < 200) break;
+    }
+    return out;
+  }
+
+  async function mergeGbif(list) {
+    const y = new Date().getFullYear();
+    let counts;
+    try {
+      const j = await json('https://api.gbif.org/v1/occurrence/search?taxonKey=' + GBIF_TAXON +
+        '&geoDistance=' + q.lat + ',' + q.lng + ',' + q.radius + 'km&year=' + (y - YEARS_BACK) + ',' + y +
+        '&hasCoordinate=true&hasGeospatialIssue=false&limit=0&facet=SCIENTIFIC_NAME&facetLimit=300');
+      counts = ((j.facets || [])[0] || {}).counts || [];
+    } catch (e) { q.warnings.push('The GBIF query failed; GBIF records are not included.'); return; }
+    const known = new Set(list.map(s => s.name)), added = new Map();
+    counts.forEach(function (c) {
+      const parts = String(c.name).split(/\s+/);
+      if (parts.length < 2 || !/^[a-z-]+$/.test(parts[1])) return;
+      const name = parts[0] + ' ' + parts[1];
+      if (known.has(name)) return;
+      if (added.has(name)) added.get(name).count += c.count;
+      else added.set(name, { name: name, id: null, count: c.count, photo: null, source: 'GBIF' });
+    });
+    added.forEach(s => list.push(s));
+  }
+
+  async function fetchSeasons(list) {
+    const withId = list.filter(s => s.id);
+    const base = 'https://api.inaturalist.org/v1/observations/species_counts?lat=' + q.lat + '&lng=' + q.lng +
+      '&radius=' + SEASON_KM + '&verifiable=true&per_page=200';
+    const all = new Map(), win = new Map();
+    const grab = async function (ids, extra, into) {
+      try {
+        ((await json(base + '&taxon_id=' + ids.join(',') + extra)).results || []).forEach(function (r) {
+          if (r.taxon) into.set(r.taxon.id, (into.get(r.taxon.id) || 0) + (r.count || 0));
+        });
+      } catch (e) { /* classed as insufficient data */ }
+    };
+    for (let i = 0; i < withId.length; i += 60) {
+      const ids = withId.slice(i, i + 60).map(s => s.id);
+      await Promise.all([grab(ids, '', all), grab(ids, '&month=' + WINDOW.join(','), win)]);
+    }
+    list.forEach(function (s) {
+      const N = all.get(s.id) || 0, n = win.get(s.id) || 0;
+      const R = N ? (n / N) / SEASON_EXPECTED : 0;
+      s.N = N; s.n = n; s.R = R;
+      s.cls = N < SEASON_MIN_RECS ? 'unknown' : R >= 1.5 ? 'peak' : R >= 0.5 ? 'in' : 'out';
+    });
+  }
+
+  async function runQuery(keepWide) {
+    const mine = ++run;
+    q = {
+      lat: picked.lat, lng: picked.lng, want: +$('#optRadius').value, keepWide: !!keepWide,
+      needsId: $('#optNeedsId').checked, gbif: $('#optGbif').checked, obscured: $('#optObscured').checked,
+      radius: +$('#optRadius').value, shrunkFrom: null, warnings: [], when: new Date()
+    };
+    const here = q;
+    $('#msg').textContent = 'Querying…';
+    $('#btnRun').disabled = true;
+    $('#results').hidden = true;
+    loadWeather(mine);
+    try {
+      here.radius = await chooseRadius();
+      let excluded = 0;
+      const list = await fetchInat(here.radius, '', n => { excluded += n; });
+      if (here.obscured && here.radius < WIDE_KM) {
+        const seen = new Set(list.map(s => s.name));
+        for (const param of ['&geoprivacy=obscured', '&taxon_geoprivacy=obscured']) {
+          let wide;
+          try { wide = await fetchInat(WIDE_KM, param); }
+          catch (e) { here.warnings.push('One obscured-record query failed.'); continue; }
+          wide.forEach(function (s) {
+            if (seen.has(s.name)) return;
+            seen.add(s.name); s.obscured = true; list.push(s);
+          });
+        }
+      }
+      if (here.gbif) await mergeGbif(list);
+      await fetchSeasons(list);
+      if (mine !== run) return;
+      species = list; coarseRecords = excluded; page = 0;
+      map.closePopup();
+      if (ring) map.removeLayer(ring);
+      ring = L.circle([here.lat, here.lng], { radius: here.radius * 1000, color: '#000', weight: 1, dashArray: '4 3', fill: false }).addTo(map);
+      map.fitBounds(ring.getBounds(), { padding: [12, 12] });
+      $('#mapCaption').textContent = 'Locality (point; ' + here.lat.toFixed(3) + ', ' + here.lng.toFixed(3) +
+        ') and search radius of ' + fmtKm(here.radius) + ' (dashed circle).';
+      $('#msg').textContent = here.warnings.join(' ');
+      $('#results').hidden = false;
+      render();
+    } catch (e) {
+      if (mine === run) $('#msg').textContent = 'The iNaturalist API did not respond. Check the connection and run the query again.';
+    } finally {
+      if (mine === run) $('#btnRun').disabled = false;
+    }
+  }
+  $('#btnRun').addEventListener('click', () => runQuery(false));
+  $$('[data-mode]').forEach(b => b.addEventListener('click', function () {
+    mode = b.dataset.mode; page = 0;
+    $$('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    render();
+  }));
+
+  // ── Section 3: tables and figures ───────────────────────────────────────
+  const weight = s => mode !== 'season' ? 1 : s.cls === 'unknown' ? 0.6 : Math.min(2.5, Math.max(0.5, s.R));
+
+  function rows() {
+    return species.filter(s => mode !== 'season' || s.cls !== 'out').sort(function (a, b) {
+      return (a.obscured ? 1 : 0) - (b.obscured ? 1 : 0) || b.count * weight(b) - a.count * weight(a) ||
+             b.count - a.count || a.name.localeCompare(b.name);
+    });
+  }
+
+  function summarise() {
+    const local = species.filter(s => !s.obscured && s.source === 'iNaturalist');
+    const records = local.reduce((t, s) => t + s.count, 0);
+    const gbifOnly = species.filter(s => s.source === 'GBIF').length;
+    const obscured = species.filter(s => s.obscured).length;
+    const peak = species.filter(s => s.cls === 'peak').length;
+    $('#summary').innerHTML = '<b>Summary.</b> Within ' + fmtKm(q.radius) + ' of ' + q.lat.toFixed(3) + ', ' + q.lng.toFixed(3) +
+      ', iNaturalist holds <i>n</i> = ' + num(records) + ' observation' + (records === 1 ? '' : 's') + ' identified to ' +
+      num(local.length) + ' species of Mycetozoa over the past ' + YEARS_BACK + ' years' +
+      (coarseRecords ? ' (a further ' + num(coarseRecords) + ' identified only above species rank are excluded)' : '') + '.' +
+      (gbifOnly ? ' GBIF adds ' + gbifOnly + ' species.' : '') +
+      (obscured ? ' ' + obscured + ' further species are known only from coordinate-obscured records within 50 km.' : '') +
+      (peak ? ' ' + peak + ' of the listed species ' + (peak === 1 ? 'is' : 'are') + ' at a seasonal peak of recording in ' + WINDOW_LABEL + '.' : '') +
+      ' Queried ' + q.when.toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' }) + '.';
+  }
+
+  function render() {
+    summarise();
+    const sh = $('#shrink');
+    sh.hidden = !q.shrunkFrom;
+    if (q.shrunkFrom) {
+      sh.innerHTML = 'The radius was reduced from ' + fmtKm(q.want) + ' (' + q.shrunkFrom + ' taxa) to ' + fmtKm(q.radius) +
+        '. <button type="button" class="linklike" id="btnWide">Query ' + fmtKm(q.want) + ' without reduction</button>';
+      $('#btnWide').addEventListener('click', () => runQuery(true));
+    }
+
+    const list = rows(), hidden = species.length - list.length;
+    if (!list.length) {
+      $('#tableWrap').innerHTML = '<p class="msg">' + (species.length
+        ? 'No species recorded within ' + fmtKm(q.radius) + ' falls outside the low seasonal class for ' + WINDOW_LABEL + '.'
+        : 'No species of Mycetozoa is recorded within ' + fmtKm(q.radius) + ' for these parameters. A larger radius may be tried.') + '</p>';
+      $('#plate').innerHTML = '';
+      return;
+    }
+    const pages = Math.ceil(list.length / PAGE_SIZE);
+    page = Math.min(page, pages - 1);
+    const start = page * PAGE_SIZE, slice = list.slice(start, start + PAGE_SIZE);
+
+    const body = slice.map(function (s, i) {
+      const marks = (s.source === 'GBIF' ? '<sup>a</sup>' : '') + (s.obscured ? '<sup>b</sup>' : '');
+      return '<tr class="sp" data-i="' + i + '"><td class="num">' + (start + i + 1) + '</td>' +
+        '<th scope="row"><button type="button" aria-expanded="false"><span class="taxon">' + esc(s.name) + '</span>' + marks + '</button></th>' +
+        '<td class="num">' + num(s.count) + '</td>' +
+        '<td class="num">' + (s.id ? s.n + '/' + s.N : '–') + '</td>' +
+        '<td class="num">' + (s.cls === 'unknown' ? '–' : s.R.toFixed(2)) + '</td>' +
+        '<td>' + SEASON_LABEL[s.cls] + '</td></tr>';
+    }).join('');
+
+    $('#tableWrap').innerHTML =
+      '<div class="scroll"><table><caption><span class="lab">Table 2.</span> Species of Mycetozoa recorded within ' + fmtKm(q.radius) +
+        (mode === 'season' ? ', seasonal subset for ' + WINDOW_LABEL + ', ordered by local count weighted by <i>R</i>' : ', ordered by local count') +
+        ' (' + list.length + ' taxa' + (hidden ? '; ' + hidden + ' of low seasonal class omitted' : '') +
+        '). Select a row for monthly distribution and observations.</caption>' +
+      '<thead><tr><th class="num" scope="col">No.</th><th scope="col">Species</th><th class="num" scope="col">Local count</th>' +
+        '<th class="num" scope="col"><i>n</i>/<i>N</i></th><th class="num" scope="col"><i>R</i></th><th scope="col">Season</th></tr></thead>' +
+      '<tbody>' + body + '</tbody></table></div>' +
+      '<p class="note">Local count: observations within the search radius. <i>n</i>/<i>N</i>: observations in ' + WINDOW_LABEL +
+        ' over all observations, within ' + SEASON_KM + ' km. <i>R</i>: see §4.2.' +
+        (slice.some(s => s.source === 'GBIF') ? ' <sup>a</sup> Recorded in GBIF only; count is of GBIF records.' : '') +
+        (slice.some(s => s.obscured) ? ' <sup>b</sup> Coordinate-obscured; count is within ' + WIDE_KM + ' km.' : '') + '</p>' +
+      (pages > 1 ? '<div class="pager"><button type="button" id="prev"' + (page ? '' : ' disabled') + '>Previous</button>' +
+        '<span>Rows ' + (start + 1) + '–' + (start + slice.length) + ' of ' + list.length + '</span>' +
+        '<button type="button" id="next"' + (page < pages - 1 ? '' : ' disabled') + '>Next</button></div>' : '');
+
+    if (pages > 1) {
+      $('#prev').addEventListener('click', () => { page--; render(); $('#results').scrollIntoView(); });
+      $('#next').addEventListener('click', () => { page++; render(); $('#results').scrollIntoView(); });
+    }
+    $$('tr.sp', $('#tableWrap')).forEach(tr => tr.addEventListener('click', () => toggleDetail(tr, slice[+tr.dataset.i])));
+
+    drawPlate(slice, start);
+    const gen = ++photoGen;
+    fillPhotos(slice).then(filled => { if (filled && gen === photoGen) drawPlate(slice, start); });
+  }
+
+  /* Figure 3: one licensed photograph per species, keyed to the table rows. */
+  function drawPlate(slice, start) {
+    const shown = slice.map((s, i) => ({ s: s, no: start + i + 1 })).filter(x => x.s.photo);
+    if (!shown.length) { $('#plate').innerHTML = ''; return; }
+    $('#plate').innerHTML = '<figure><div class="plate">' + shown.map(function (x) {
+        return '<button type="button" class="panel" aria-label="Photograph of ' + esc(x.s.name) + '">' +
+          '<img src="' + esc(x.s.photo.thumb) + '" alt="' + esc(x.s.name) + '" loading="lazy"><span>' + x.no + '</span></button>';
+      }).join('') + '</div><figcaption><span class="lab">Figure 3.</span> Representative photographs, numbered as in Table 2: ' +
+      shown.map(x => x.no + ', <span class="taxon">' + esc(x.s.name) + '</span>').join('; ') +
+      '. Taxon photographs from iNaturalist, not necessarily from this locality. Select a panel for the full image and credit.</figcaption></figure>';
+    const set = shown.map(x => ({ src: x.s.photo.large, name: x.s.name, note: x.s.photo.credit }));
+    $$('.panel', $('#plate')).forEach((b, i) => b.addEventListener('click', () => view(set, i)));
+  }
+
+  async function fillPhotos(list) {
+    const gaps = list.filter(s => !s.photo && s.id && !s.photoChecked);
+    if (!gaps.length) return 0;
+    let filled = 0;
+    gaps.forEach(s => { s.photoChecked = true; });
+    try {
+      const byId = new Map((((await json('https://api.inaturalist.org/v1/taxa/' + gaps.map(s => s.id).join(','))).results) || []).map(t => [t.id, t]));
+      gaps.forEach(function (s) {
+        for (const tp of ((byId.get(s.id) || {}).taxon_photos || [])) {
+          const ok = usablePhoto(tp.photo);
+          if (ok) { s.photo = ok; filled++; return; }
+        }
+      });
+    } catch (e) { /* the observation search below still runs */ }
+    const blank = gaps.filter(s => !s.photo);
+    for (let i = 0; i < blank.length; i += 6) {
+      await Promise.all(blank.slice(i, i + 6).map(async function (s) {
+        try {
+          const o = ((await json('https://api.inaturalist.org/v1/observations?taxon_id=' + s.id +
+            '&photos=true&quality_grade=research&photo_license=' + CC_LICENSES + '&order_by=votes&per_page=1')).results || [])[0];
+          const ok = usablePhoto(o && (o.photos || [])[0]);
+          if (ok) { s.photo = ok; filled++; }
+        } catch (e) { /* no photograph for this taxon */ }
+      }));
+    }
+    return filled;
+  }
+
+  function monthChart(vals) {
+    const max = Math.max.apply(null, vals), top = Math.max(1, max);
+    const W = 360, H = 170, L0 = 40, B = 132, T = 10, step = (W - L0 - 6) / 12;
+    const y = v => B - (B - T) * v / top;
+    const ticks = Array.from(new Set([0, Math.round(top / 2), top]));
+    return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Observations by month: ' +
+      vals.map((v, i) => MONTHS[i] + ' ' + v).join(', ') + '">' +
+      vals.map(function (v, i) {
+        const x = L0 + i * step + 3, now = WINDOW.indexOf(i + 1) > -1;
+        return '<rect x="' + x + '" y="' + y(v) + '" width="' + (step - 6) + '" height="' + (B - y(v)) + '" fill="' +
+          (now ? '#111' : '#bbb') + '" stroke="#111" stroke-width="0.6"><title>' + MONTHS[i] + ': ' + v + '</title></rect>' +
+          '<text x="' + (x + (step - 6) / 2) + '" y="' + (B + 14) + '" text-anchor="middle">' + MONTHS[i].charAt(0) + '</text>';
+      }).join('') +
+      '<path d="M' + L0 + ' ' + T + 'V' + B + 'H' + (W - 4) + '" fill="none" stroke="#111"/>' +
+      ticks.map(v => '<path d="M' + (L0 - 4) + ' ' + y(v) + 'h4" stroke="#111"/><text x="' + (L0 - 7) + '" y="' + (y(v) + 4) +
+        '" text-anchor="end">' + v + '</text>').join('') +
+      '<text x="' + ((L0 + W) / 2) + '" y="' + (H - 4) + '" text-anchor="middle">Month</text>' +
+      '<text transform="translate(10 ' + ((T + B) / 2) + ') rotate(-90)" text-anchor="middle">Observations</text></svg>';
+  }
+
+  async function toggleDetail(tr, s) {
+    const button = $('button', tr);
+    if (tr.nextElementSibling && tr.nextElementSibling.classList.contains('detail')) {
+      tr.nextElementSibling.remove();
+      button.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    button.setAttribute('aria-expanded', 'true');
+    const radius = s.obscured ? WIDE_KM : q.radius;
+    const link = s.id
+      ? '<a target="_blank" rel="noopener" href="https://www.inaturalist.org/observations?taxon_id=' + s.id + '&lat=' + q.lat + '&lng=' + q.lng +
+        '&radius=' + radius + '&d1=' + since() + '">Observations at this locality</a> · ' +
+        '<a target="_blank" rel="noopener" href="https://www.inaturalist.org/taxa/' + s.id + '">iNaturalist taxon</a> · '
+      : '';
+    const no = tr.cells[0].textContent;
+    const detail = document.createElement('tr');
+    detail.className = 'detail';
+    detail.innerHTML = '<td colspan="6">' +
+      (s.id ? '<figure class="months"><p class="note">Loading…</p></figure><figure class="recent"></figure>' : '<p class="note">No monthly data: species known here from GBIF only.</p>') +
+      '<p class="note">' + link + '<a target="_blank" rel="noopener" href="https://www.gbif.org/species/search?q=' + encodeURIComponent(s.name) + '">GBIF taxon search</a></p></td>';
+    tr.after(detail);
+    if (!s.id) return;
+
+    try {
+      const j = await json('https://api.inaturalist.org/v1/observations/histogram?taxon_id=' + s.id + '&lat=' + q.lat + '&lng=' + q.lng +
+        '&radius=' + SEASON_KM + '&verifiable=true&date_field=observed&interval=month_of_year');
+      const m = (j.results || {}).month_of_year || {};
+      const vals = MONTHS.map((_, i) => m[i + 1] || 0);
+      $('.months', detail).innerHTML = monthChart(vals) + '<figcaption><span class="lab">Figure 4.' + no + '.</span> Monthly distribution of verifiable observations of <span class="taxon">' +
+        esc(s.name) + '</span> within ' + SEASON_KM + ' km, all years (<i>N</i> = ' + vals.reduce((a, b) => a + b, 0) + '). Filled bars: ' + WINDOW_LABEL + '.</figcaption>';
+    } catch (e) { $('.months', detail).innerHTML = '<p class="note">Monthly data could not be retrieved.</p>'; }
+
+    try {
+      const j = await json('https://api.inaturalist.org/v1/observations?taxon_id=' + s.id + '&lat=' + q.lat + '&lng=' + q.lng +
+        '&radius=' + radius + '&d1=' + since() + quality() + '&photos=true&order_by=observed_on&order=desc&per_page=8');
+      const set = [];
+      (j.results || []).forEach(function (o) {
+        const ph = (o.photos || [])[0];
+        if (!ph || !ph.license_code) return;
+        set.push({
+          thumb: (ph.url || '').replace('/square.', '/small.'),
+          src: (ph.url || '').replace(/\/(square|small|medium)\./, '/large.'),
+          name: s.name,
+          date: (o.observed_on_details || {}).date || o.observed_on || 'undated',
+          note: ph.attribution || '', url: 'https://www.inaturalist.org/observations/' + o.id
+        });
+      });
+      if (!set.length) return;
+      set.forEach(p => { p.note = 'Observed ' + p.date + '. ' + p.note; });
+      const fig = $('.recent', detail);
+      fig.innerHTML = '<div class="plate">' + set.map((p, i) => '<button type="button" class="panel" aria-label="Observation of ' + esc(p.date) + '">' +
+          '<img src="' + esc(p.thumb) + '" alt="" loading="lazy"><span>' + String.fromCharCode(97 + i) + '</span></button>').join('') +
+        '</div><figcaption><span class="lab">Figure 5.' + no + '.</span> Most recent licensed photographs within ' + fmtKm(radius) + ': ' +
+        set.map((p, i) => String.fromCharCode(97 + i) + ', ' + esc(p.date)).join('; ') + '.</figcaption>';
+      $$('.panel', fig).forEach((b, i) => b.addEventListener('click', () => view(set, i)));
+    } catch (e) { /* the row is complete without photographs */ }
+  }
+
+  // ── Photograph viewer ───────────────────────────────────────────────────
+  const viewer = $('#viewer');
+  let set = [], at = 0;
+  function show() {
+    const p = set[at];
+    $('#vImg').src = p.src;
+    $('#vImg').alt = p.name;
+    $('#vCap').innerHTML = '<span class="taxon">' + esc(p.name) + '</span> (' + (at + 1) + ' of ' + set.length + '). ' + esc(p.note) +
+      (p.url ? ' <a target="_blank" rel="noopener" href="' + esc(p.url) + '">Source observation</a>' : '');
+    $('#vPrev').disabled = at === 0;
+    $('#vNext').disabled = at === set.length - 1;
+  }
+  function view(items, i) { set = items; at = i; show(); viewer.showModal(); }
+  const step = d => { if (at + d >= 0 && at + d < set.length) { at += d; show(); } };
+  $('#vPrev').addEventListener('click', () => step(-1));
+  $('#vNext').addEventListener('click', () => step(1));
+  $('#vClose').addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
+  viewer.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+
+  // ── Section 2: antecedent weather (New Zealand) ─────────────────────────
+  const COND = window.SlimeConditions;
+  const VAR = {
+    rh_7:      { name: 'Relative humidity, 7-d mean', fmt: v => v.toFixed(0), unit: '%' },
+    rain_8_14: { name: 'Rainfall, total, days 8–14 before',         fmt: v => v.toFixed(0), unit: 'mm' },
+    temp_14:   { name: 'Temperature, 14-d mean',      fmt: v => v.toFixed(1), unit: '°C' }
+  };
+  const CLASS = ['unfavourable', 'intermediate', 'favourable'];
+
+  function island(lat, lng) {
+    if (lng < 166 || lat < -47.5 || lat > -34) return null;
+    return (lat < -40.4 && lng < 174.3) || lat < -42 ? 'South' : 'North';
+  }
+
+  function cellFor(lat, lng) {
+    const g = COND.grid;
+    const cl = Math.round(lat / g[0]) * g[0], cg = Math.round(lng / g[1]) * g[1];
+    let key = cl.toFixed(2) + ',' + cg.toFixed(3);
+    if (!COND.clim[key]) {                    // borrow normals from the nearest cell within about a degree
+      let best = 1.1;
+      key = null;
+      Object.keys(COND.clim).forEach(function (k) {
+        const p = k.split(',').map(Number);
+        const d = Math.hypot(p[0] - lat, (p[1] - lng) * Math.cos(lat * Math.PI / 180));
+        if (d < best) { best = d; key = k; }
+      });
+    }
+    return key && { key: key, lat: cl, lng: cg };
+  }
+
+  function normal(cell, i, doy) {
+    const pts = COND.doy, vals = COND.clim[cell.key][i];
+    for (let k = 0; k < pts.length; k++) {
+      const a = pts[k], b = k + 1 < pts.length ? pts[k + 1] : pts[0] + 365, d = doy < pts[0] ? doy + 365 : doy;
+      if (d >= a && d < b) { const t = (d - a) / (b - a); return vals[k] * (1 - t) + vals[(k + 1) % vals.length] * t; }
+    }
+    return vals[0];
+  }
+
+  const ymd = d => d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0') + String(d.getUTCDate()).padStart(2, '0');
+
+  async function loadWeather(mine) {
+    const isl = COND && island(q.lat, q.lng);
+    const cell = isl && cellFor(q.lat, q.lng);
+    const box = $('#weatherBody');
+    $('#weather').hidden = false;
+    if (!cell) {
+      box.innerHTML = '<p class="msg">Not assessed: the model was fitted only to records from the North and South Islands of New Zealand.</p>';
+      return;
+    }
+    box.innerHTML = '<p class="msg">Retrieving weather data…</p>';
+    try {
+      const end = new Date(), start = new Date(end.getTime() - 45 * 864e5);
+      const p = (await json('https://power.larc.nasa.gov/api/temporal/daily/point?parameters=PRECTOTCORR,T2M,RH2M&community=AG&format=JSON' +
+        '&latitude=' + cell.lat + '&longitude=' + cell.lng + '&start=' + ymd(start) + '&end=' + ymd(end))).properties.parameter;
+      const days = Object.keys(p.PRECTOTCORR).sort().filter(d => p.PRECTOTCORR[d] > -998 && p.T2M[d] > -998 && p.RH2M[d] > -998);
+      if (days.length < 30) throw new Error('short series');
+      if (mine !== run) return;
+      const n = days.length, last = days[n - 1];
+      const pick = (arr, a, b) => days.slice(n - b, n - a).map(d => arr[d]);
+      const sum = xs => xs.reduce((s, x) => s + x, 0);
+      const now = { rh_7: sum(pick(p.RH2M, 0, 7)) / 7, rain_8_14: sum(pick(p.PRECTOTCORR, 7, 14)), temp_14: sum(pick(p.T2M, 0, 14)) / 14 };
+      const lastDate = new Date(Date.UTC(+last.slice(0, 4), +last.slice(4, 6) - 1, +last.slice(6, 8)));
+      const doy = Math.floor((lastDate - Date.UTC(lastDate.getUTCFullYear(), 0, 0)) / 864e5) + 1;
+      const m = COND.model[isl];
+      let score = 0;
+      const parts = COND.climOrder.map(function (f, i) {
+        const usual = normal(cell, i, doy);
+        let x = now[f] - usual;
+        if (f === 'rain_8_14') x = Math.sign(x) * Math.log1p(Math.abs(x));
+        const contrib = m.coef[i] * (x - m.mean[i]) / m.sd[i];
+        score += contrib;
+        return { f: f, now: now[f], usual: usual, coef: m.coef[i], contrib: contrib };
+      });
+      const cls = score < m.cut[0] ? 0 : score > m.cut[1] ? 2 : 1;
+
+      /* Odds ratio per standard deviation of the anomaly, straight from the
+         fitted coefficient. "Required" solves the favourable threshold for one
+         variable with the others held at their observed values. */
+      const body = parts.map(function (v, i) {
+        const info = VAR[v.f], d = v.now - v.usual, material = Math.abs(v.coef) > 0.03;
+        let need = '–';
+        if (material && cls < 2) {
+          const x = m.mean[i] + m.sd[i] * (v.contrib + m.cut[1] + 0.01 - score) / v.coef;
+          const value = v.usual + (v.f === 'rain_8_14' ? Math.sign(x) * Math.expm1(Math.abs(x)) : x);
+          need = (v.f === 'rh_7' && value > 99) || (v.f === 'temp_14' && value - v.usual > 6) ? 'not attainable'
+               : v.f === 'rain_8_14' && value <= 0 ? 'any value' : '≥ ' + info.fmt(value);
+        }
+        return '<tr><th scope="row">' + info.name + ' (' + info.unit + ')</th>' +
+          '<td class="num">' + info.fmt(v.now) + '</td><td class="num">' + info.fmt(v.usual) + '</td>' +
+          '<td class="num">' + (d < 0 ? '−' : '+') + info.fmt(Math.abs(d)) + '</td>' +
+          '<td class="num">' + Math.exp(v.coef).toFixed(2) + '</td><td class="num">' + need + '</td></tr>';
+      }).join('');
+
+      box.innerHTML =
+        '<p>Conditions for the grid cell centred on ' + cell.lat.toFixed(2) + ', ' + cell.lng.toFixed(3) +
+          ' are classed as <b>' + CLASS[cls] + '</b> (data to ' + longDate(lastDate) + ').</p>' +
+        '<div class="scroll"><table class="wx"><caption><span class="lab">Table 1.</span> Antecedent weather against the long-term normal, and fitted effects, ' +
+          isl + ' Island model (<i>n</i> = ' + num(m.n) + ' case and control records).</caption>' +
+        '<thead><tr><th scope="col">Variable</th><th class="num" scope="col">Obs.</th><th class="num" scope="col">Normal</th>' +
+          '<th class="num" scope="col">Anom.</th><th class="num" scope="col">OR</th><th class="num" scope="col">Req.</th></tr></thead>' +
+        '<tbody>' + body + '</tbody></table></div>' +
+        '<p class="note">Obs.: observed. Anom.: anomaly from the normal. OR: odds ratio per standard deviation of the anomaly (rainfall log-transformed); values near 1.00 indicate no ' +
+          'material association. Req.: value of that variable alone at which the class would be favourable. ' +
+          'In the fitting data, the odds that a record was of Mycetozoa were ' + m.goodVsPoor.toFixed(1) +
+          ' times as high in the favourable as in the unfavourable class. See §4.3 for limitations.</p>';
+    } catch (e) {
+      if (mine === run) box.innerHTML = '<p class="msg">Weather data could not be retrieved; no classification is given.</p>';
+    }
+  }
+})();
+</script>
+</body>
+</html>
