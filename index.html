@@ -50,7 +50,7 @@
     </div>
     <span id="bigdataHeaderLabel" style="display:none;font-size:13px;font-weight:400;color:rgba(255,255,255,0.9);letter-spacing:0.01em;font-family:inherit;"><strong>Big Data Mode</strong></span>
     <span style="font-size:12px;font-weight:300;color:rgba(255,255,255,0.75);">by</span>
-    <h1><a href="https://sites.google.com/view/rutherford-ecology/home" target="_blank"><strong>Rutherford</strong> <em>ecology</em></a> <span style="font-size:10px;font-weight:400;color:rgba(255,255,255,0.7);letter-spacing:0.04em;">v7.56</span></h1>
+    <h1><a href="https://sites.google.com/view/rutherford-ecology/home" target="_blank"><strong>Rutherford</strong> <em>ecology</em></a> <span style="font-size:10px;font-weight:400;color:rgba(255,255,255,0.7);letter-spacing:0.04em;">v7.57</span></h1>
   </div>
   <span class="occ-loading-msg" id="occLoadingMsg" style="display:none"></span>
   <div class="header-right" style="display:flex;align-items:center;gap:8px;">
@@ -3283,6 +3283,20 @@ function islandZonesFor(rec) {
 // threatened record, so the question is still asked. Pōhuehue (Muehlenbeckia
 // complexa) is var. complexa, Not Threatened, not a question just because the
 // Nationally Vulnerable var. grandifolia exists.
+// Taken only for a record named to species and no further (see
+// nztcsRecordQualified): one that names a subspecies, variety or form NZTCS
+// does not list, or says aff. or cf., is asked about, never defaulted.
+function nztcsRecordQualified(rec) {
+  if (!rec) return false;
+  if (rec.infraspecificEpithet) return true;
+  if (/^(SUBSPECIES|VARIETY|SUBVARIETY|FORM|SUBFORM|INFRASPECIFIC_NAME|INFRASUBSPECIFIC_NAME)$/i.test(rec.taxonRank || '')) return true;
+  for (const n of [rec.verbatimScientificName, rec.scientificName, ...(rec._colxrNames || [])]) {
+    if (!n) continue;
+    if (/(^|\s)(aff|cf)\.?(\s|$)/i.test(n)) return true;
+    if (nztcsRankDepth(n) >= 3) return true;
+  }
+  return false;
+}
 function nztcsNominateDefault(options) {
   const isNom = (window.QNLocality && window.QNLocality.isNominateName) || (name => {
     const t = String(name || '').trim().split(/\s+/).filter(w => !/^(subsp|ssp|var|f|forma|subvar)\.?$/i.test(w));
@@ -3310,14 +3324,14 @@ function resolveNztcsConflict(rec, options) {
         return { entry: decision.pick, certain: true };
       }
       if (decision.kind === 'ask') {
-        const nom = nztcsNominateDefault(decision.options);
+        const nom = nztcsRecordQualified(rec) ? null : nztcsNominateDefault(decision.options);
         return nom ? { entry: nom, certain: false } : { conflict: true, options: decision.options };
       }
       // 'none' — the island rules out everything NZTCS lists; fall through
       // to the plain conflict rather than claim there's no data at all.
     }
   }
-  const nom = nztcsNominateDefault(options);
+  const nom = nztcsRecordQualified(rec) ? null : nztcsNominateDefault(options);
   return nom ? { entry: nom, certain: false } : { conflict: true, options };
 }
 
@@ -3395,6 +3409,46 @@ function lookupNztcs(rec) {
     }
   }
   return null;
+}
+
+// One status for a checklist row, which groups every record sharing a species
+// name. Taking the row's first record alone let one subspecies speak for all:
+// a Mazus novaezeelandiae row whose first record happened to be determined as
+// f. hirtus badged the whole species Nationally Critical, though most of its
+// records are the At Risk nominate. Records that agree give their status.
+// Records that disagree, or any left unresolved, put the row to the subspecies
+// picker with every status the records point to. The row never picks the
+// nominate for you: Occurd asks rather than guess a subspecies.
+function lookupNztcsGroup(recs) {
+  const seen = new Set();
+  const entries = new Map();   // name → entry, from records that resolved
+  const options = new Map();   // name → entry, from records left in conflict
+  let certain = true, anyConflict = false;
+  for (const r of recs || []) {
+    if (!r) continue;
+    const z = islandZonesFor(r);
+    const sig = [r.taxonKey, r.speciesKey, r.species, r.scientificName,
+                 (r._colxrNames || []).join('|'), z ? [...z].join('') : ''].join('§');
+    if (seen.has(sig)) continue;
+    seen.add(sig);
+    const m = lookupNztcs(r);
+    if (!m) continue;
+    if (m.conflict) {
+      anyConflict = true;
+      (m.options || []).forEach(o => options.set(o.name, o));
+    } else {
+      entries.set(m.entry.name, m.entry);
+      if (m.certain === false) certain = false;
+    }
+  }
+  if (!entries.size && !options.size) return null;
+  const all = new Map([...options, ...entries]);
+  const statuses = new Set([...all.values()].map(e => e.status));
+  if (statuses.size === 1) {
+    return anyConflict ? { entry: all.values().next().value, certain: false }
+                       : { entry: entries.values().next().value, certain };
+  }
+  return { conflict: true, options: [...all.values()] };
 }
 
 // Like lookupNztcs but resolves unresolved subspecies conflicts to '__ambiguous__'
@@ -5667,8 +5721,9 @@ function buildChecklist(records) {
     const name = r.species || r.scientificName || 'Unknown';
     const key  = r.taxonKey || r.speciesKey || name;
     if (!byGroup[g]) byGroup[g] = {};
-    if (!byGroup[g][name]) byGroup[g][name] = { count: 0, taxonKey: key, common: '', record: r };
+    if (!byGroup[g][name]) byGroup[g][name] = { count: 0, taxonKey: key, common: '', record: r, recs: [] };
     byGroup[g][name].count++;
+    byGroup[g][name].recs.push(r);
     if (!byGroup[g][name].common && r.vernacularName && !isBandingCode(r.vernacularName) && !/[^\x00-\x7FāēīōūĀĒĪŌŪ]/.test(r.vernacularName)) byGroup[g][name].common = r.vernacularName;
     if (!byGroup[g][name].common && (r.taxonKey || r.speciesKey)) byGroup[g][name].common = cachedName(r.taxonKey || r.speciesKey);
   });
@@ -5684,7 +5739,7 @@ function buildChecklist(records) {
       Object.entries(group).forEach(([name, info]) => {
         // 1. nztcs.json — loaded if user has unlocked NZTCS status; has explicit maori + common fields
         if (nztcsUnlocked && nztcsData) {
-          const m = lookupNztcs(info.record);
+          const m = lookupNztcsGroup(info.recs);
           if (m && m.entry) {
             const parts = [m.entry.maori, m.entry.common]
               .filter(Boolean)
@@ -5839,7 +5894,7 @@ function buildChecklist(records) {
       const row = document.createElement('div'); row.className = 'cl-row';
       row.dataset.species = name;
       row.dataset.common  = info.common;
-      const nztcsMatch = nztcsUnlocked ? lookupNztcs(info.record) : null;
+      const nztcsMatch = nztcsUnlocked ? lookupNztcsGroup(info.recs) : null;
       let nztcsEntry = null, nztcsBadge = '', nztcsPickerDiv = '';
       try {
         if (nztcsMatch) {
@@ -7527,9 +7582,10 @@ document.getElementById('dlChecklistBtn').addEventListener('click', () => {
       scientificName: key, vernacularName: '',
       kingdom: r.kingdom||'', phylum: r.phylum||'', class: r.class||'',
       order: r.order||'', family: r.family||'', genus: r.genus||'', records: 0,
-      _record: r
+      _record: r, _recs: []
     };
     byGroup[g][key].records++;
+    byGroup[g][key]._recs.push(r);
     if (!byGroup[g][key].vernacularName && r.vernacularName) byGroup[g][key].vernacularName = r.vernacularName;
   });
   const rows = [];
@@ -7539,7 +7595,7 @@ document.getElementById('dlChecklistBtn').addEventListener('click', () => {
   // Attach NZTCS fields if unlocked
   if (nztcsUnlocked && nztcsData) {
     rows.forEach(e => {
-      const m = lookupNztcs(e._record);
+      const m = lookupNztcsGroup(e._recs);
       const speciesName = e._record ? (e._record.species || e._record.scientificName) : null;
       const entry = m
         ? (m.conflict ? (speciesName && nztcsConflictChoices.get(speciesName)) || null : m.entry)
@@ -7550,7 +7606,7 @@ document.getElementById('dlChecklistBtn').addEventListener('click', () => {
     });
   }
   // Remove internal _record field before export
-  rows.forEach(e => delete e._record);
+  rows.forEach(e => { delete e._record; delete e._recs; });
   const isMobile = window.innerWidth < 768;
   let fields = isMobile
     ? ['taxonGroup','scientificName','vernacularName','records']
@@ -8320,6 +8376,14 @@ window.LAYERS_HOST = {
     <button class="changelog-close" id="changelogClose">&#x2715;</button>
   </div>
   <div class="changelog-scroll" id="changelogScroll">
+    <div class="changelog-version">
+      <span class="changelog-version-tag">v7.57</span>
+      <span class="changelog-date">Dec 2026</span>
+      <ul>
+        <li>Fixed a species row in the checklist taking its NZTCS status from whichever record came first. Mazus novaezeelandiae showed as Nationally Critical when its first record was one of the few determined as f. hirtus, though most records are the At Risk nominate subspecies. A row now looks at all its records: if they agree it shows their status; if they point to different subspecies statuses it asks, with every status they point to, rather than pick one. Each record's own popup and the status filter still show that record's subspecies. The checklist CSV follows the same rule</li>
+        <li>A record named only to species still takes the nominate subspecies when NZTCS lists that as neither Threatened nor At Risk (e.g. Muehlenbeckia complexa → var. complexa). A record whose name says more, a subspecies, variety or form NZTCS does not list, or aff. or cf., is no longer given that default: it asks</li>
+      </ul>
+    </div>
     <div class="changelog-version">
       <span class="changelog-version-tag">v7.56</span>
       <span class="changelog-date">Nov 2026</span>
