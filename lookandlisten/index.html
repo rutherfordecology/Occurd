@@ -53,7 +53,7 @@ h1{font-size:clamp(38px,6vw,60px)}
 .picker button[aria-selected=true] small{color:inherit;opacity:.75}
 </style>
 <div class="brand"><div class="in">
-  <div class="mark"><b>Look &amp; Listen</b><a class="re-link" href="https://www.rutherfordecology.co.nz/"><span class="re-by">by </span><span class="re-name">Rutherford</span><span class="re-by"> ecology</span></a></div>
+  <div class="mark"><b>Look &amp; Listen</b><a class="re-link" href="#more"><span class="re-by">by </span><span class="re-name">Rutherford</span><span class="re-by"> ecology</span></a></div>
   <nav class="nav" aria-label="Pages"><a href="#" id="navBirds" aria-current="page">Birds</a><a href="#info" id="navInfo">Info</a></nav>
 </div></div>
 <div id="vBirds">
@@ -185,8 +185,16 @@ footer a{color:var(--now)}
   <div class="scroll"><table class="stack"><thead><tr><th>Bird</th><th>Photographer</th><th>Licence</th><th>Observation</th></tr></thead><tbody id="photoRows"></tbody></table></div>
   <h2>Using this page</h2>
   <p>Because the recordings and most photos are licensed for non-commercial use only, this page is free to use for learning, teaching and conservation, but not for selling.</p>
-  <h2>Made by Rutherford Ecology</h2>
+  <h2 id="more">More from Rutherford Ecology</h2>
   <p>Look &amp; Listen is one of a set of nature tools from <a href="https://www.rutherfordecology.co.nz/">Rutherford Ecology</a>.</p>
+  <div class="sites">
+    <a href="https://www.rutherfordecology.co.nz/"><b>Rutherford Ecology</b><span>Main website</span></a>
+    <a href="https://occurd.rutherfordecology.co.nz/"><b>Occurd</b><span>Species records, mapped</span></a>
+    <a href="https://occurd.rutherfordecology.co.nz/looklike/"><b>LookLike?</b><span>A photo guide from a species list</span></a>
+    <a href="https://occurd.rutherfordecology.co.nz/whatdat/"><b>WhatDat?</b><span>Species quizzes</span></a>
+    <a href="https://rutherfordecology.github.io/WhatDatBird/"><b>WhatDatBird?</b><span>Bird ID quizzes for any place</span></a>
+  </div>
+  <p style="margin-top:18px;font-size:14px;color:var(--soft)">© Rutherford Ecology · <a href="https://buymeacoffee.com/rutherfordecology">Buy me a coffee</a></p>
 </section>
 
 <style>
@@ -196,17 +204,7 @@ footer a{color:var(--now)}
 .site-foot small{display:block;margin-top:18px;color:var(--soft);font-size:14px}
 .site-foot small a{color:var(--now)}
 </style>
-<footer class="site-foot"><div class="in">
-  <h3>More from Rutherford Ecology</h3>
-  <div class="sites">
-    <a href="https://www.rutherfordecology.co.nz/"><b>Rutherford Ecology</b><span>Main website</span></a>
-    <a href="https://occurd.rutherfordecology.co.nz/"><b>Occurd</b><span>Species records, mapped</span></a>
-    <a href="https://occurd.rutherfordecology.co.nz/looklike/"><b>LookLike?</b><span>A photo guide from a species list</span></a>
-    <a href="https://occurd.rutherfordecology.co.nz/whatdat/"><b>WhatDat?</b><span>Species quizzes</span></a>
-    <a href="https://rutherfordecology.github.io/WhatDatBird/"><b>WhatDatBird?</b><span>Bird ID quizzes for any place</span></a>
-  </div>
-  <small>© Rutherford Ecology · <a href="https://buymeacoffee.com/rutherfordecology">Buy me a coffee</a> · Recordings: xeno-canto · Photos: iNaturalist · <a href="#info">Full credits</a></small>
-</div></footer>
+
 
 <script>
 {
@@ -315,7 +313,7 @@ function select(id,c=0){
 }
 function recLink(c){return '<a href="'+(c.url||'https://xeno-canto.org/'+c.rec.slice(2))+'">'+c.rec+'</a>'}
 function showView(info){$('vBirds').hidden=info;$('vInfo').hidden=!info;$('navInfo').setAttribute('aria-current',info?'page':'false');$('navBirds').setAttribute('aria-current',info?'false':'page');if(info){audio.pause();window.scrollTo(0,0)}else requestAnimationFrame(marks)}
-function fromHash(){if(location.hash==='#info'){if(!cur){select(BIRDS[0].id);history.replaceState(null,'','#info')}showView(true);return}showView(false);const m=location.hash.slice(1).match(/^([a-z]+)(?:-(\d))?$/);select(m?m[1]:'',m&&m[2]?m[2]-1:0)}
+function fromHash(){const h=location.hash;if(h==='#info'||h==='#more'){if(!cur){select(BIRDS[0].id);history.replaceState(null,'',h)}showView(true);if(h==='#more')requestAnimationFrame(()=>$('more').scrollIntoView());return}showView(false);const m=location.hash.slice(1).match(/^([a-z]+)(?:-(\d))?$/);select(m?m[1]:'',m&&m[2]?m[2]-1:0)}
 function rate(){return +document.querySelector('#speed [aria-pressed=true]').dataset.r}
 $('picker').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(b.dataset.id)});
 $('picker').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=BIRDS.indexOf(bird),n=(i+(e.key==='ArrowRight'?1:-1)+BIRDS.length)%BIRDS.length;select(BIRDS[n].id);$('t-'+BIRDS[n].id).focus()});
