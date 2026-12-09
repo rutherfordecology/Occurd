@@ -177,9 +177,6 @@ footer a{color:var(--now)}
   <p>Look &amp; Listen plays real recordings of New Zealand birds and shows each one as a spectrogram, a picture of sound. Higher sounds sit higher up, and time runs from left to right. The line moves with the sound, so you can see exactly which mark you are hearing.</p>
   <h2>How the pictures are made</h2>
   <p>Each picture is made from the same recording you hear. The sound is split into thousands of tiny slices of time, and each slice is measured to see how loud it is at every pitch. Steady background hiss is taken out so the bird stands out. The audio itself is the real recording, with only low rumble removed, so you may also hear wind, leaves or other birds.</p>
-  <h2>Recordings</h2>
-  <p>All recordings except one come from <a href="https://xeno-canto.org/">xeno-canto</a> and are shared under the <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> licence. They have been trimmed and lightly filtered for this page. The kārearea kek-kek-kek call comes from a YouTube video; its sound was cleaned to remove background noise, and its licence is still to be confirmed.</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>Bird</th><th>Call</th><th>Recording</th><th>Recordist</th><th>Place</th></tr></thead><tbody id="recRows"></tbody></table></div>
   <h2>Photos</h2>
   <p>Photos come from <a href="https://www.inaturalist.org/">iNaturalist</a> observations made in New Zealand. Each photo keeps its own licence.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Bird</th><th>Photographer</th><th>Licence</th><th>Observation</th></tr></thead><tbody id="photoRows"></tbody></table></div>
@@ -332,7 +329,6 @@ const end=()=>{dragging=false};track.addEventListener('pointerup',end);track.add
 document.addEventListener('keydown',e=>{if(e.target.matches('input,button')&&e.key===' ')return;if(e.key===' '){e.preventDefault();$('play').click()}});
 const ro=new ResizeObserver(()=>marks());ro.observe(scroller);
 $('navBirds').addEventListener('click',e=>{e.preventDefault();location.hash=bird.id+(ci?'-'+(ci+1):'')});
-$('recRows').innerHTML=BIRDS.flatMap(b=>b.calls.map(c=>`<tr><td>${b.m}</td><td>${c.label}</td><td>${recLink(c)}</td><td>${c.by}</td><td>${c.where}</td></tr>`)).join('');
 $('photoRows').innerHTML=BIRDS.flatMap(b=>b.photos.map(p=>`<tr><td>${b.m}</td><td>${esc(p.by)}</td><td>${p.lic}</td><td><a href="https://www.inaturalist.org/observations/${p.obs}">${p.obs}</a></td></tr>`)).join('');
 $('pprev').addEventListener('click',()=>goPhoto(pi-1));$('pnext').addEventListener('click',()=>goPhoto(pi+1));
 $('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goPhoto(+b.dataset.i)});
