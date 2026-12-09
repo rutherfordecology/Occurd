@@ -167,10 +167,9 @@ footer a{color:var(--now)}
 #vInfo th{font-size:14px;color:var(--soft);font-weight:700}
 #vInfo a,#credit a{color:var(--now)}
 .scroll{overflow-x:auto}
-.apps{display:flex;flex-wrap:wrap;gap:18px 22px;margin-top:14px}
-.apps a{display:flex;flex-direction:column;align-items:center;gap:6px;width:92px;text-decoration:none;color:var(--ink)!important;font-size:14px;text-align:center}
-.apps img{width:72px;height:72px;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.35);transition:transform .15s}
-.apps a:hover img{transform:translateY(-3px)}
+.apps{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:12px}
+.apps a{display:inline-flex;align-items:center;gap:6px;color:var(--brand)!important;font-weight:700;text-decoration:none;font-size:16px}
+.apps a:hover{text-decoration:underline}
 .sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:8px}
 .sites a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:12px;text-decoration:none;background:var(--panel);color:var(--ink)}
 .sites a b{display:block;font-size:17px}.sites a span{font-size:14px;color:var(--soft)}
@@ -184,12 +183,11 @@ footer a{color:var(--now)}
   <h2 id="more">More from Rutherford Ecology</h2>
   <p>Look &amp; Listen is one of a set of nature tools from <a href="https://www.rutherfordecology.co.nz/">Rutherford Ecology</a>.</p>
   <div class="apps">
-    <a href="https://www.rutherfordecology.co.nz/"><img src="apps/rutherford.png" alt="" width="72" height="72"><span>Rutherford Ecology</span></a>
-    <a href="https://occurd.rutherfordecology.co.nz/"><img src="apps/occurd.png" alt="" width="72" height="72"><span>Occurd</span></a>
-    <a href="https://occurd.rutherfordecology.co.nz/looklike/"><img src="apps/looklike.png" alt="" width="72" height="72"><span>LookLike?</span></a>
-    <a href="https://occurd.rutherfordecology.co.nz/whatdat/"><img src="apps/whatdat.png" alt="" width="72" height="72"><span>WhatDat?</span></a>
-    <a href="https://rutherfordecology.github.io/WhatDatBird/"><img src="apps/whatdatbird.png" alt="" width="72" height="72"><span>WhatDatBird?</span></a>
-    <a href="https://howtall.rutherfordecology.co.nz/web/"><img src="apps/howtall.png" alt="" width="72" height="72"><span>HowTall?</span></a>
+    <a href="https://occurd.rutherfordecology.co.nz/"><span data-icon="map" data-icon-size="18"></span>Occurd</a>
+    <a href="https://occurd.rutherfordecology.co.nz/whatdat/"><span data-icon="target" data-icon-size="18"></span>WhatDat?</a>
+    <a href="https://occurd.rutherfordecology.co.nz/looklike/"><span data-icon="eye" data-icon-size="18"></span>LookLike</a>
+    <a href="https://rutherfordecology.github.io/WhatDatBird/"><span data-icon="bird" data-icon-size="18"></span>WhatDatBird?</a>
+    <a href="https://howtall.rutherfordecology.co.nz/web/"><span data-icon="tree" data-icon-size="18"></span>HowTall?</a>
   </div>
   <p style="margin-top:18px;font-size:14px;color:var(--soft)">© Rutherford Ecology · <a href="https://buymeacoffee.com/rutherfordecology">Buy me a coffee</a></p>
 </section>
@@ -203,6 +201,7 @@ footer a{color:var(--now)}
 </style>
 
 
+<script src="icons.js"></script>
 <script>
 {
 const BIRDS=[
