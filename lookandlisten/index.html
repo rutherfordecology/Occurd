@@ -85,7 +85,7 @@ h1{font-size:clamp(38px,6vw,60px)}
 .dots button{width:10px;height:10px;padding:0;border-radius:99px;border:0;background:var(--line);cursor:pointer}
 .dots button[aria-current=true]{background:var(--bird);width:22px}
 .photo figcaption{font-size:13px;color:var(--soft);margin-top:4px}.photo figcaption a{color:var(--now)}
-.fact{margin:18px 0 0;padding:14px 16px;background:color-mix(in srgb,var(--bird) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--bird) 45%,transparent);border-radius:12px;font-size:16px;max-width:62ch}
+.fact{margin:14px 0 18px;padding:14px 16px;background:color-mix(in srgb,var(--bird) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--bird) 45%,transparent);border-radius:12px;font-size:16px;max-width:62ch}
 .fact b{display:block;color:var(--bird);font-size:14px;margin-bottom:2px}
 .stage>.viewwrap{grid-column:1 / -1}
 @media(min-width:760px){.stage.withphoto{grid-template-columns:minmax(0,1fr) minmax(240px,36%);column-gap:32px}.stage.withphoto .photo{grid-row:1;grid-column:2;align-self:start;max-width:none}}
@@ -110,9 +110,9 @@ h1{font-size:clamp(38px,6vw,60px)}
   <section class="stage" id="stage">
     <div>
       <div class="who"><h2 id="mname"></h2><span class="en" id="ename"></span><span class="sci" id="sname"></span></div>
+      <p class="fact"><b>Did you know?</b><span id="fact"></span></p>
       <div class="calls" id="calls" aria-label="Choose a call"></div>
       <p class="listen" id="listen"></p>
-      <p class="fact"><b>Did you know?</b><span id="fact"></span></p>
     </div>
     <figure class="photo" id="photo"><div class="car"><div class="slides" id="slides" tabindex="0" aria-label="Photos"></div><button class="cbtn prev" id="pprev" aria-label="Previous photo">‹</button><button class="cbtn next" id="pnext" aria-label="Next photo">›</button></div><div class="dots" id="dots"></div><figcaption id="pcap"></figcaption></figure>
     <div class="viewwrap">
