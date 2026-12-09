@@ -287,7 +287,7 @@ function place(t,follow=true){
   head.style.left=(f*100)+'%';
   if(!dragging) seek.value=Math.round(f*1000);
   $('time').textContent=fmt(f*cur.dur)+' / '+fmt(cur.dur);
-  if(follow&&zoom>1){const x=f*track.clientWidth,l=scroller.scrollLeft,w=scroller.clientWidth;if(x<l+w*0.1||x>l+w*0.85)scroller.scrollLeft=x-w*0.3}
+  if(follow&&zoom>1){const w=scroller.clientWidth,max=track.clientWidth-w;scroller.scrollLeft=Math.max(0,Math.min(max,f*track.clientWidth-w/2))}
 }
 function loop(){place(audio.currentTime);if(!audio.paused)raf=requestAnimationFrame(loop)}
 function setPlaying(p){$('ptext').textContent=p?'Pause':'Play';$('play').setAttribute('aria-label',p?'Pause':'Play');$('picon').innerHTML=p?'<path d="M4 3h4v14H4zM12 3h4v14h-4z"/>':'<path d="M5 3l12 7-12 7z"/>'}
