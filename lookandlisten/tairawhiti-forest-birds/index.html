@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tairāwhiti forest birds · Look &amp; Listen</title>
+<link rel="artifact-thumbnail" href="../og-image.jpg">
+<meta name="description" content="See and hear the songs of New Zealand birds: play real recordings and watch each call as a spectrogram. For curious kids, by Rutherford Ecology.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rutherford Ecology">
+<meta property="og:title" content="Look &amp; Listen: Tairāwhiti forest birds">
+<meta property="og:description" content="Play real recordings of New Zealand birds and watch each call as a spectrogram. For curious kids, by Rutherford Ecology.">
+<meta property="og:url" content="https://occurd.rutherfordecology.co.nz/lookandlisten/tairawhiti-forest-birds/">
+<meta property="og:image" content="https://occurd.rutherfordecology.co.nz/lookandlisten/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Look &amp; Listen: a colourful spectrogram of a tūī song with a playhead line">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="An interactive page for children that plays recordings of New Zealand birds and shows each song as a black-and-white spectrogram, with a moving line that follows the sound. Each bird has a few photos to scroll through and two calls to choose from. Visitors can play, slow down, zoom in and drag back and forth along the call. It works like a field guide's sound pictures, or a simple sonogram viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../player.css">
+</head>
+<body>
+
+<div class="brand"><div class="in">
+  <div class="mark"><a class="home" href="../"><b>Look &amp; Listen</b></a><a class="re-link" href="#more"><img src="../brand/by-rutherford-ecology.png" alt="by Rutherford ecology" width="219" height="21"></a></div>
+  <nav class="nav" aria-label="Pages"><a href="#" id="navBirds" aria-current="page">Birds</a><a href="#info" id="navInfo">Info</a></nav>
+</div></div>
+<div id="vBirds">
+<header class="band">
+  <p class="crumb"><a href="../">Look &amp; Listen</a> › Sets</p>
+  <h1 class="title1">Tairāwhiti forest birds</h1>
+  <div class="picker" role="tablist" id="picker"></div>
+</header>
+
+<main class="band" style="padding-top:12px">
+  <section class="stage" id="stage">
+    <div>
+      <div class="who"><h2 id="mname"></h2><span class="en" id="ename"></span><span class="sci" id="sname"></span></div>
+      <p class="fact"><b>Did you know?</b><span id="fact"></span></p>
+      <div class="calls" id="calls" aria-label="Choose a call"></div>
+      <p class="listen" id="listen"></p>
+    </div>
+    <figure class="photo" id="photo"><div class="car"><div class="slides" id="slides" tabindex="0" aria-label="Photos"></div><button class="cbtn prev" id="pprev" aria-label="Previous photo">‹</button><button class="cbtn next" id="pnext" aria-label="Next photo">›</button></div><div class="dots" id="dots"></div><figcaption id="pcap"></figcaption></figure>
+    <div class="viewwrap">
+      <div class="viewer" style="--h:clamp(220px,34vw,340px)">
+        <div class="yax" id="yax"></div>
+        <div class="scroller" id="scroller"><div class="track" id="track"><img id="spec" alt=""><div id="marks"></div><div class="head" id="head"></div></div></div>
+        <div class="xlab">time (seconds) · pitch is in kHz, thousands of vibrations a second</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <button class="play" id="play" aria-label="Play"><svg id="picon" viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg><span id="ptext">Play</span></button>
+    <div class="seek"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the recording"><output id="time">0.0 s</output></div>
+    <div class="group"><span class="lbl">Picture</span><div class="seg" id="mode"><button data-m="colour" aria-pressed="true">Colour</button><button data-m="bw" aria-pressed="false">Black and white</button></div></div>
+    <div class="group"><span class="lbl">Speed</span><div class="seg" id="speed"><button data-r="1" aria-pressed="true">Normal</button><button data-r="0.5" aria-pressed="false">Slow</button></div></div>
+    <label class="zoom"><span class="lbl">Zoom</span><input type="range" id="zoom" min="1" max="6" step="0.25" value="1"></label>
+  </div>
+  <audio id="audio" preload="auto"></audio>
+</main>
+
+<p class="band" id="credit" style="padding-top:0;font-size:14px;color:var(--soft)"></p>
+</div>
+
+<section class="band" id="vInfo" hidden>
+  <h1 class="title1">About this page</h1>
+  <p>Look &amp; Listen plays real recordings of New Zealand birds and shows each one as a spectrogram, a picture of sound. Higher sounds sit higher up, and time runs from left to right. The line moves with the sound, so you can see exactly which mark you are hearing.</p>
+  <h2>Using this page</h2>
+  <p>Because the recordings and most photos are licensed for non-commercial use only, this page is free to use for learning, teaching and conservation, but not for selling.</p>
+  <h2 id="more">More from Rutherford Ecology</h2>
+  <a href="https://www.rutherfordecology.co.nz/" class="re-header"><img src="../brand/rutherford-ecology-header.png" alt="Rutherford Ecology: from field data to informed management" width="1286" height="245"></a>
+  <p>Look &amp; Listen is one of a set of nature tools from <a href="https://www.rutherfordecology.co.nz/">Rutherford Ecology</a>.</p>
+  <div class="apps">
+    <a href="https://occurd.rutherfordecology.co.nz/"><span data-icon="map" data-icon-size="18"></span>Occurd</a>
+    <a href="https://occurd.rutherfordecology.co.nz/whatdat/"><span data-icon="target" data-icon-size="18"></span>WhatDat?</a>
+    <a href="https://occurd.rutherfordecology.co.nz/looklike/"><span data-icon="eye" data-icon-size="18"></span>LookLike</a>
+    <a href="https://rutherfordecology.github.io/WhatDatBird/"><span data-icon="bird" data-icon-size="18"></span>WhatDatBird?</a>
+    <a href="https://howtall.rutherfordecology.co.nz/web/"><span data-icon="tree" data-icon-size="18"></span>HowTall?</a>
+  </div>
+  <p style="margin-top:18px;font-size:14px;color:var(--soft)">© Rutherford Ecology · <a href="https://buymeacoffee.com/rutherfordecology">Buy me a coffee</a></p>
+</section>
+
+
+
+<script src="../icons.js"></script>
+<script>window.LL={base:"../",set:"tairawhiti-forest-birds",birds:["piwharauroa","miromiro","riroriro","piwakawaka","popokotea","karearea","korimako","tui","kotare","kereru"]};</script>
+<script src="../birds.js"></script>
+<script src="../player.js"></script>
+</body>
+</html>

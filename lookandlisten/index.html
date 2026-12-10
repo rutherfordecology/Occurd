@@ -16,186 +16,65 @@
 <meta property="og:image:height" content="627">
 <meta property="og:image:alt" content="Look &amp; Listen: a colourful spectrogram of a tūī song with a playhead line">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="An interactive page for children that plays recordings of New Zealand birds and shows each song as a black-and-white spectrogram, with a moving line that follows the sound. Each bird has a few photos to scroll through and two calls to choose from. Visitors can play, slow down, zoom in and drag back and forth along the call. It works like a field guide's sound pictures, or a simple sonogram viewer.">
+<meta name="claude:search" content="The front page of Look &amp; Listen, a kids' site for seeing and hearing New Zealand bird songs as spectrograms. It shows a big colourful title, a moving spectrogram strip and cards for each set of birds, starting with Tairāwhiti forest birds, plus links to other Rutherford Ecology tools.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="player.css">
+<script>
+/* Old links such as /lookandlisten/#miromiro go to the bird in its set */
+function llGo(){var h=location.hash.slice(1);if(/^[a-z]+(-\d)?$/.test(h)&&h!=='more')location.replace('tairawhiti-forest-birds/#'+h);}
+llGo();addEventListener('hashchange',llGo);
+</script>
 <style>
-/* VOICE: calm, clear, curious; for kids without baby talk.
-   IDEA: a naturalist's plate of sonograms, where the plate plays.
-   PICTURE: the big black-on-white spectrogram with a bright playhead sweeping through it.
-   COLOUR and TYPE: Rutherford Ecology family (as LookLike and Occurd): deep forest green, leaf-green accent; Inter Tight throughout.
-   LAYOUT: title, bird picker, then the player as the hero; notes and credits under it. */
-:root{color-scheme:dark;--brand:#7fc97a;--bird:#7fc97a;--bg:#162518;--ink:#e8f0e8;--soft:#9cc4a8;--line:#2e5035;--panel:#1e3322;--panel2:#26402a;--now:#7fc97a;--on-now:#162518}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Inter Tight",system-ui,-apple-system,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Inter Tight",system-ui,sans-serif;font-weight:700;letter-spacing:-0.02em;line-height:1.05;text-wrap:balance;margin:0}
-.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
-button{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--now);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{position:relative;padding-top:clamp(28px,5vw,64px)}
+.hero h1{font-size:clamp(48px,9vw,104px);color:var(--brand);letter-spacing:-0.03em}
+.hero .tag{font-size:clamp(20px,2.6vw,30px);color:#cfe3d4;margin:14px 0 0;max-width:30ch}
+.hero .dots{display:flex;gap:10px;margin-top:22px;justify-content:flex-start}
+.hero .dots i{width:18px;height:18px;border-radius:99px;display:block}
+.strip{position:relative;margin-top:30px;height:clamp(120px,18vw,190px);border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
+.strip img{width:100%;height:100%;object-fit:cover;object-position:left;display:block}
+.strip .ph{position:absolute;top:0;bottom:0;left:0;border-left:3px solid #fff;animation:sweep 9s linear infinite}
+.strip .ph::after{content:"";position:absolute;top:-2px;left:-10px;border:8px solid transparent;border-top:11px solid #fff}
+@keyframes sweep{from{left:0}to{left:100%}}
+.sets h2{font-size:clamp(26px,3vw,34px);color:var(--brand);margin:0 0 16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px}
+.card{display:block;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--brand)}
+.card .pics{display:grid;grid-template-columns:repeat(4,1fr);height:120px}
+.card .pics img{width:100%;height:100%;object-fit:cover;display:block}
+.card .body{padding:16px 18px 18px}
+.card h3{margin:0;font-size:22px;color:var(--brand)}
+.card p{margin:6px 0 0;font-size:15px;color:var(--soft)}
+.card .names{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:14px}
+.card .names span{display:inline-flex;align-items:center;gap:5px}
+.card .names i{width:9px;height:9px;border-radius:99px;display:inline-block}
+.card.soon{border-style:dashed;display:grid;place-items:center;min-height:200px;color:var(--soft);font-size:16px;text-align:center;padding:24px}
+.about p{max-width:68ch}
 </style>
 </head>
 <body>
-
-<style>
-.brand{background:var(--panel);color:var(--ink);border-bottom:1px solid var(--line)}
-.brand .in{max-width:1240px;margin:0 auto;padding:10px max(5vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
-.brand .mark{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-right:auto}
-.brand .mark b{font-size:20px;font-weight:700;letter-spacing:-0.02em;color:var(--brand)}
-.re-link{text-decoration:none;display:inline-flex;align-self:center}.re-link img{height:17px;width:auto;opacity:.9;position:relative;top:2.5px}.re-link:hover img{opacity:1}.re-by{color:#7aad8a}.re-name{color:#fff;font-weight:700}
-.re-link:hover .re-name{color:#d4eedc}.re-link:hover .re-by{color:#a8cdb4}
-.nav{display:flex;gap:4px}
-.nav a{color:#cfe3d4;text-decoration:none;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;font-size:16px}
-.nav a[aria-current=page]{background:var(--brand);color:#162518;font-weight:700}
-.nav a:hover{color:#fff}
-[hidden]{display:none!important}
-header.band{padding-bottom:8px}
-h1{font-size:clamp(38px,6vw,60px)}
-.title1{color:var(--bird);transition:color .3s}
-#vInfo h2{color:var(--brand)}
-.lede{max-width:62ch;margin:12px 0 0;color:var(--soft)}
-.picker{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.picker button{min-height:48px;padding:8px 16px;border:1.5px solid var(--line);border-radius:999px;background:transparent;cursor:pointer;display:flex;gap:8px;align-items:baseline}
-.picker button small{color:var(--soft);font-size:14px}
-.picker button[aria-selected=true]{background:var(--bird);border-color:var(--bird);color:var(--on-now);font-weight:600}
-.picker button:hover{border-color:var(--c)}
-.picker button i{width:12px;height:12px;border-radius:99px;background:var(--c);align-self:center;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
-.picker button[aria-selected=true]{background:var(--c);border-color:var(--c)}
-.picker button[aria-selected=true] i{background:var(--on-now)}
-.picker button[aria-selected=true] small{color:inherit;opacity:.75}
-</style>
 <div class="brand"><div class="in">
-  <div class="mark"><b>Look &amp; Listen</b><a class="re-link" href="#more"><img src="brand/by-rutherford-ecology.png" alt="by Rutherford ecology" width="219" height="21"></a></div>
-  <nav class="nav" aria-label="Pages"><a href="#" id="navBirds" aria-current="page">Birds</a><a href="#info" id="navInfo">Info</a></nav>
+  <div class="mark"><a class="home" href="./"><b>Look &amp; Listen</b></a><a class="re-link" href="#more"><img src="brand/by-rutherford-ecology.png" alt="by Rutherford ecology" width="219" height="21"></a></div>
 </div></div>
-<div id="vBirds">
-<header class="band">
-  <h1 class="title1">Look &amp; Listen</h1>
-  <div class="picker" role="tablist" id="picker"></div>
+
+<header class="band hero">
+  <h1>Look &amp; Listen</h1>
+  <p class="tag">See and hear the songs of New Zealand birds.</p>
+  <div class="dots" id="dots"></div>
+  <div class="strip" aria-hidden="true"><img src="specc/tui-1.jpg" alt=""><div class="ph"></div></div>
 </header>
 
-<style>
-.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;transition:background .3s}
-#vBirds{background:radial-gradient(900px 600px at 78% 330px,color-mix(in srgb,var(--bird) 20%,transparent),transparent 72%)}
-.who{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
-.who h2{font-size:clamp(30px,4vw,44px);color:var(--bird)}
-.who .en{font-size:22px}
-.who .sci{font-style:italic;color:var(--soft);font-size:15px}
-.listen{margin:10px 0 0;font-size:18px}
-.calls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.calls button{min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:6px;background:transparent;cursor:pointer;font-size:15px}
-.calls button[aria-pressed=true]{background:var(--panel2);border-color:var(--bird);color:var(--bird);font-weight:700}
-.photo{margin:0;display:none;max-width:420px}
-.photo.has{display:block}
-.car{position:relative}
-.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:12px;background:var(--panel)}
-.slides::-webkit-scrollbar{display:none}
-.slides img{flex:0 0 100%;min-width:0;width:100%;aspect-ratio:4/3;object-fit:contain;scroll-snap-align:start;display:block}
-.cbtn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:999px;border:0;background:rgba(22,37,24,.75);color:#e8f0e8;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center}
-.cbtn:hover{background:rgba(22,37,24,.95)}.cbtn.prev{left:8px}.cbtn.next{right:8px}
-.dots{display:flex;gap:6px;justify-content:center;margin-top:8px}
-.dots button{width:10px;height:10px;padding:0;border-radius:99px;border:0;background:var(--line);cursor:pointer}
-.dots button[aria-current=true]{background:var(--bird);width:22px}
-.photo figcaption{font-size:13px;color:var(--soft);margin-top:4px}.photo figcaption a{color:var(--now)}
-.fact{margin:14px 0 18px;padding:14px 16px;background:color-mix(in srgb,var(--bird) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--bird) 45%,transparent);border-radius:12px;font-size:16px;max-width:62ch}
-.fact b{display:block;color:var(--bird);font-size:14px;margin-bottom:2px}
-.stage>.viewwrap{grid-column:1 / -1}
-@media(min-width:760px){.stage.withphoto{grid-template-columns:minmax(0,1fr) minmax(240px,36%);column-gap:32px}.stage.withphoto .photo{grid-row:1;grid-column:2;align-self:start;max-width:none}}
-.viewer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;margin-top:6px}
-.yax{position:relative;width:64px;height:var(--h)}
-.yax span{position:absolute;right:0;transform:translateY(-50%);font-size:13px;color:var(--soft);white-space:nowrap}
-.yax b{position:absolute;right:0;font-size:14px;font-weight:700}
-.scroller{overflow-x:auto;overflow-y:hidden;border:1.5px solid var(--line);background:#fff;border-radius:4px;scrollbar-width:thin}
-.track{position:relative;height:calc(var(--h) + 30px);touch-action:pan-y;cursor:ew-resize;user-select:none}
-.track img{position:absolute;left:0;top:0;width:100%;height:var(--h);display:block;pointer-events:none}
-.track:not(.colour) .head{border-left-color:#1f8a3c}.track:not(.colour) .head::after{border-top-color:#1f8a3c}
-.track:not(.colour) .tick{color:#3d5a45;border-left-color:#3d5a45}.track:not(.colour) .grid{border-top-color:#cfd9d1}
-.track.colour{background:#000004}
-.track.colour .head{border-left-color:#fff}.track.colour .head::after{border-top-color:#fff}
-.grid{position:absolute;left:0;right:0;border-top:1px dashed var(--line);pointer-events:none}
-.tick{position:absolute;top:var(--h);height:30px;border-left:1px solid var(--ink);font-size:13px;padding:6px 0 0 4px;color:var(--soft);white-space:nowrap;pointer-events:none}
-.head{position:absolute;top:0;width:0;height:var(--h);border-left:3px solid var(--bird);margin-left:-1.5px;pointer-events:none}
-.head::after{content:"";position:absolute;top:-1px;left:-8.5px;border:7px solid transparent;border-top:9px solid var(--bird)}
-.xlab{grid-column:2;font-size:14px;color:var(--soft);margin-top:4px}
-</style>
-<main class="band" style="padding-top:12px">
-  <section class="stage" id="stage">
-    <div>
-      <div class="who"><h2 id="mname"></h2><span class="en" id="ename"></span><span class="sci" id="sname"></span></div>
-      <p class="fact"><b>Did you know?</b><span id="fact"></span></p>
-      <div class="calls" id="calls" aria-label="Choose a call"></div>
-      <p class="listen" id="listen"></p>
-    </div>
-    <figure class="photo" id="photo"><div class="car"><div class="slides" id="slides" tabindex="0" aria-label="Photos"></div><button class="cbtn prev" id="pprev" aria-label="Previous photo">‹</button><button class="cbtn next" id="pnext" aria-label="Next photo">›</button></div><div class="dots" id="dots"></div><figcaption id="pcap"></figcaption></figure>
-    <div class="viewwrap">
-      <div class="viewer" style="--h:clamp(220px,34vw,340px)">
-        <div class="yax" id="yax"></div>
-        <div class="scroller" id="scroller"><div class="track" id="track"><img id="spec" alt=""><div id="marks"></div><div class="head" id="head"></div></div></div>
-        <div class="xlab">time (seconds) · pitch is in kHz, thousands of vibrations a second</div>
-      </div>
-    </div>
-  </section>
+<section class="band sets">
+  <h2>Choose a set of birds</h2>
+  <div class="cards" id="cards"></div>
+</section>
 
-<style>
-.controls{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:18px}
-.play{min-width:132px;min-height:52px;border:0;border-radius:999px;background:var(--bird);color:var(--on-now);font-weight:700;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
-.play svg{width:18px;height:18px;fill:currentColor}
-.seek{flex:1 1 260px;display:flex;align-items:center;gap:10px}
-.seek output{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px;width:6.5em}
-input[type=range]{width:100%;height:44px;accent-color:var(--bird)}
-.seg{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
-.seg button{min-height:44px;padding:0 14px;border:0;background:transparent;cursor:pointer;white-space:nowrap}
-.seg button[aria-pressed=true]{background:var(--bird);color:var(--on-now);font-weight:600}
-.lbl{font-size:14px;color:var(--soft);margin-right:6px}
-.group{display:flex;align-items:center}
-.zoom{display:flex;align-items:center;gap:8px;width:220px}
-</style>
-  <div class="controls">
-    <button class="play" id="play" aria-label="Play"><svg id="picon" viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg><span id="ptext">Play</span></button>
-    <div class="seek"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the recording"><output id="time">0.0 s</output></div>
-    <div class="group"><span class="lbl">Picture</span><div class="seg" id="mode"><button data-m="colour" aria-pressed="true">Colour</button><button data-m="bw" aria-pressed="false">Black and white</button></div></div>
-    <div class="group"><span class="lbl">Speed</span><div class="seg" id="speed"><button data-r="1" aria-pressed="true">Normal</button><button data-r="0.5" aria-pressed="false">Slow</button></div></div>
-    <label class="zoom"><span class="lbl">Zoom</span><input type="range" id="zoom" min="1" max="6" step="0.25" value="1"></label>
-  </div>
-  <audio id="audio" preload="auto"></audio>
-</main>
-
-<style>
-.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px 40px;border-top:1px solid var(--line);padding-top:22px}
-.notes h3{font-size:15px;margin:0 0 4px}
-.notes p{margin:0;font-size:16px}
-footer{font-size:14px;color:var(--soft)}
-footer a{color:var(--now)}
-</style>
-<p class="band" id="credit" style="padding-top:0;font-size:14px;color:var(--soft)"></p>
-</div>
-
-<style>
-#vInfo h1{font-size:clamp(32px,4.6vw,48px)}
-#vInfo h2{font-size:26px;margin:34px 0 10px}
-#vInfo p{max-width:68ch}
-#vInfo table{border-collapse:collapse;width:100%;font-size:15px}
-#vInfo th,#vInfo td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
-#vInfo th{font-size:14px;color:var(--soft);font-weight:700}
-#vInfo a,#credit a{color:var(--now)}
-.scroll{overflow-x:auto}
-.re-header{display:block;max-width:420px;margin:6px 0 14px}.re-header img{width:100%;height:auto;display:block}
-.apps{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:12px}
-.apps a{display:inline-flex;align-items:center;gap:6px;color:var(--brand)!important;font-weight:700;text-decoration:none;font-size:16px}
-.apps a:hover{text-decoration:underline}
-.sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:8px}
-.sites a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:12px;text-decoration:none;background:var(--panel);color:var(--ink)}
-.sites a b{display:block;font-size:17px}.sites a span{font-size:14px;color:var(--soft)}
-.sites a:hover{border-color:var(--now)}
-</style>
-<section class="band" id="vInfo" hidden>
-  <h1 class="title1">About this page</h1>
-  <p>Look &amp; Listen plays real recordings of New Zealand birds and shows each one as a spectrogram, a picture of sound. Higher sounds sit higher up, and time runs from left to right. The line moves with the sound, so you can see exactly which mark you are hearing.</p>
-  <h2>Using this page</h2>
-  <p>Because the recordings and most photos are licensed for non-commercial use only, this page is free to use for learning, teaching and conservation, but not for selling.</p>
-  <h2 id="more">More from Rutherford Ecology</h2>
+<section class="band about" id="vInfo" style="padding-top:0">
+  <h2 style="color:var(--brand);font-size:26px;margin:0 0 10px">How it works</h2>
+  <p>Pick a bird and press play. The picture is a spectrogram: a picture of sound. Higher sounds sit higher up, time runs from left to right, and the line moves with the sound, so you can see exactly which mark you are hearing.</p>
+  <h2 id="more" style="color:var(--brand);font-size:26px;margin:34px 0 10px">More from Rutherford Ecology</h2>
   <a href="https://www.rutherfordecology.co.nz/" class="re-header"><img src="brand/rutherford-ecology-header.png" alt="Rutherford Ecology: from field data to informed management" width="1286" height="245"></a>
-  <p>Look &amp; Listen is one of a set of nature tools from <a href="https://www.rutherfordecology.co.nz/">Rutherford Ecology</a>.</p>
+  <p>Look &amp; Listen is one of a set of nature tools from <a href="https://www.rutherfordecology.co.nz/" style="color:var(--brand)">Rutherford Ecology</a>.</p>
   <div class="apps">
     <a href="https://occurd.rutherfordecology.co.nz/"><span data-icon="map" data-icon-size="18"></span>Occurd</a>
     <a href="https://occurd.rutherfordecology.co.nz/whatdat/"><span data-icon="target" data-icon-size="18"></span>WhatDat?</a>
@@ -203,153 +82,26 @@ footer a{color:var(--now)}
     <a href="https://rutherfordecology.github.io/WhatDatBird/"><span data-icon="bird" data-icon-size="18"></span>WhatDatBird?</a>
     <a href="https://howtall.rutherfordecology.co.nz/web/"><span data-icon="tree" data-icon-size="18"></span>HowTall?</a>
   </div>
-  <p style="margin-top:18px;font-size:14px;color:var(--soft)">© Rutherford Ecology · <a href="https://buymeacoffee.com/rutherfordecology">Buy me a coffee</a></p>
+  <p style="margin-top:18px;font-size:14px;color:var(--soft)">© Rutherford Ecology · <a href="https://buymeacoffee.com/rutherfordecology" style="color:var(--brand)">Buy me a coffee</a></p>
 </section>
 
-<style>
-.site-foot{border-top:1px solid var(--line);margin-top:20px}
-.site-foot .in{max-width:1240px;margin:0 auto;padding:22px max(5vw,16px) 36px}
-.site-foot h3{font-size:15px;margin:0 0 4px}
-.site-foot small{display:block;margin-top:18px;color:var(--soft);font-size:14px}
-.site-foot small a{color:var(--now)}
-</style>
-
-
 <script src="icons.js"></script>
+<script src="birds.js"></script>
 <script>
 {
-const BIRDS=[
- {id:'piwharauroa',c:'#5fd68f',m:'Pīpīwharauroa',e:'shining cuckoo',s:'Chrysococcyx lucidus',
-  fact:'Pīpīwharauroa fly here from the islands north of New Zealand each spring. Hearing one is a sign that spring has arrived. They lay their eggs in riroriro nests.',
-  photo:{src:'photos/piwharauroa.jpg',by:'Caiden',lic:'CC BY-NC',obs:247059436},
-  calls:[
-   {label:'Song: rising whistles',dur:10.46,rec:'XC855256',by:'David Boyle',where:'Chatham Island',listen:'Listen for: a whistle that slides upward on every note, repeated again and again.'},
-   {label:'Song: falling notes',dur:7.5,rec:'XC855256',by:'David Boyle',where:'Chatham Island',listen:'Listen for: notes that drop down at the end of the song, often with a buzzy start.'}]},
- {id:'miromiro',c:'#ffd23f',m:'Miromiro',e:'tomtit',s:'Petroica macrocephala',
-  fact:'Male miromiro in the North Island have white chests. In the South Island they are yellow. Scroll through the photos to see both.',
-  photo:{src:'photos/miromiro.jpg',by:'Caiden',lic:'CC BY-NC',obs:224488795},
-  calls:[
-   {label:'Song: bouncy trill',dur:5.5,rec:'XC959461',by:'Meena Haribal',where:'Tihoi',listen:'Listen for: a fast, bouncy trill of short notes that hop up and down. There are two in this clip.'},
-   {label:'Call: high "seet"',dur:4.0,rec:'XC198153',by:'Rob van Bemmelen',where:'Rakiura',listen:'Listen for: short, very high squeaks, much higher than the song.'}]},
- {id:'riroriro',c:'#ff7b7b',m:'Riroriro',e:'grey warbler',s:'Gerygone igata',
-  fact:'Riroriro build a hanging, pear-shaped nest with a little side door. Pīpīwharauroa often sneak their eggs into it.',
-  photo:{src:'photos/riroriro.jpg',by:'Ben Weatherley',lic:'CC BY-NC',obs:55255899},
-  calls:[
-   {label:'Song: wavering trill',dur:6.5,rec:'XC955590',by:'Ken George',where:'Maraetotara',listen:'Listen for: a long, wavering trill that slowly drifts down.'},
-   {label:'Call: short trills',f:'riroriro-3',dur:7.0,rec:'XC404847',by:'Romuald Mikusek',where:'Karangarua',listen:'Listen for: short bursts of trill, all at about the same pitch, with gaps between.'}]},
- {id:'piwakawaka',c:'#ffb15c',m:'Pīwaiwaka',e:'fantail',s:'Rhipidura fuliginosa',
-  fact:'Pīwaiwaka have many different names across Aotearoa. They often follow people along tracks, catching the insects that our footsteps stir up.',
-  photo:{src:'photos/piwakawaka.jpg',by:'William Harland',lic:'CC BY',obs:356431359},
-  calls:[
-   {label:'Song: squeaky steps',dur:5.0,rec:'XC959695',by:'Meena Haribal',where:'Tongariro',listen:'Listen for: a run of very high, squeaky notes that slowly step down.'},
-   {label:'Call: sharp "cheet"',dur:6.0,rec:'XC331535',by:'David Boyle',where:'Chatham Islands',listen:'Listen for: a sharp "cheet". It shows as a tall, thin stripe, because it has high and low parts all at once.'}]},
- {id:'karearea',c:'#ff7a45',m:'Kārearea',e:'New Zealand falcon',s:'Falco novaeseelandiae',
-  fact:'Kārearea live only in New Zealand. They catch other birds in flight, and they will dive at people who come too close to their nest, calling "kek-kek-kek" as they go.',
-  photo:{src:'photos/karearea.jpg',by:'Samuel Amaris',lic:'CC BY-NC',obs:207525593},
-  calls:[
-   {label:'Call: kek-kek-kek',dur:10.5,rec:'YouTube 8YDjRaFESOI',url:'https://www.youtube.com/watch?v=8YDjRaFESOI',by:'YouTube video "Kārearea calling"',where:'licence to be confirmed',listen:'Listen for: bursts of loud, fast "kek-kek-kek". Each burst is a tall block made of many thin stripes, one for each kek.'}]},
- {id:'korimako',c:'#c9e34b',m:'Korimako',e:'bellbird',s:'Anthornis melanura',
-  fact:'Korimako and tūī are cousins. Both are honeyeaters, with brush-tipped tongues for drinking nectar from flowers.',
-  photo:{src:'photos/korimako.jpg',by:'Samuel Amaris',lic:'CC BY-NC',obs:230934845},
-  calls:[
-   {label:'Song: bell notes',dur:2.4,rec:'XC475984',by:'Guy Kirwan',where:'Tiritiri Matangi',listen:'Listen for: rich, ringing notes like bells. Each one shows as a smooth, bright line.'},
-   {label:'Song: ringing run',dur:3.8,rec:'XC474021',by:'Guy Kirwan',where:'Pureora',listen:'Listen for: the same rich note rung again and again, each one dropping down at the end.'}]},
- {id:'tui',c:'#5ec8ff',m:'Tūī',e:'',s:'Prosthemadera novaeseelandiae',
-  fact:'Tūī can make two sounds at once, one from each side of their voice box. Some of their notes are too high for people to hear, but they still show in the picture.',
-  photo:{src:'photos/tui.jpg',by:'Caiden',lic:'CC BY-NC',obs:332956910},
-  calls:[
-   {label:'Song: clicks and notes',dur:7.1,rec:'XC562526',by:'Daniel Hinckley',where:'Tāwharanui',listen:'Listen for: clicks, wheezes and pure notes all mixed up. Tall stripes are clicks; flat lines are notes.'},
-   {label:'Call: swoops and wheezes',f:'tui-3',dur:3.5,rec:'XC956546',by:'Meena Haribal',where:'Tāwharanui',listen:'Listen for: loud notes that swoop down, mixed with rough, wheezy bursts. The swoops are the bright curved lines.'}]},
- {id:'kotare',c:'#2fd3cf',m:'Kōtare',e:'sacred kingfisher',s:'Todiramphus sanctus',
-  fact:'Kōtare sit very still on a perch, then swoop down to grab crabs, insects, worms or lizards.',
-  photo:{src:'photos/kotare.jpg',by:'Ben Ackerley',lic:'CC BY-NC',obs:171692404},
-  calls:[
-   {label:'Call: kek-kek-kek',dur:7.7,rec:'XC207682',by:'Dan Lane',where:'Christchurch',listen:'Listen for: loud, sharp "kek-kek-kek" in short bursts.'},
-   {label:'Call: harsh scree',f:'kotare-3',dur:6.4,rec:'XC293157',by:'Dan Lane',where:'Pureora',listen:'Listen for: loud, scratchy notes that slide downward.'}]},
- {id:'kereru',c:'#c19bff',m:'Kererū',e:'New Zealand pigeon',s:'Hemiphaga novaeseelandiae',
-  fact:'Kererū are the only birds left in New Zealand big enough to swallow the largest native fruits, like taraire and karaka, so they plant those trees by spreading their seeds.',
-  photo:{src:'photos/kereru.jpg',by:'Jon Sullivan',lic:'CC BY',obs:1000000},
-  calls:[
-   {label:'Wings: whoosh',dur:3.6,rec:'XC957391',by:'Meena Haribal',where:'Tiritiri Matangi',listen:'Listen for: the whoosh-whoosh of heavy wingbeats. Each beat is a tall, fuzzy stripe.'},
-   {label:'Call: soft "kū"',f:'kereru-3',dur:4.8,rec:'XC957125',by:'Ken George',where:'Maraetotara',listen:'Listen for: a soft, low "kū". It sits right at the bottom of the picture because it is so low.'}]}
+/* Sets: add a new one here, and a folder with its own index.html listing its birds */
+const SETS=[
+  {slug:'tairawhiti-forest-birds',name:'Tairāwhiti forest birds',blurb:'Birds of the bush and gardens around Tairāwhiti, Gisborne.',
+   birds:['piwharauroa','miromiro','riroriro','piwakawaka','popokotea','karearea','korimako','tui','kotare','kereru'],pics:['tui','miromiro','kotare','kereru']}
 ];
-// photo: {src, by, lic, obs} — obs is the iNaturalist observation number; EXTRA adds more photos per bird
-const EXTRA={"piwharauroa": [{"src": "photos/piwharauroa-2.jpg", "by": "Tom", "lic": "CC BY", "obs": 149451655}, {"src": "photos/piwharauroa-3.jpg", "by": "Caiden", "lic": "CC BY-NC", "obs": 294773859}, {"src": "photos/piwharauroa-4.jpg", "by": "Alan Bell", "lic": "CC BY", "obs": 261867617}], "miromiro": [{"src": "photos/miromiro-2.jpg", "by": "William Harland", "lic": "CC BY", "obs": 234480563}, {"src": "photos/miromiro-3.jpg", "by": "Camille", "lic": "CC BY-NC", "obs": 35055301}, {"src": "photos/miromiro-4.jpg", "by": "Neville Hudson", "lic": "CC BY-NC", "obs": 144304693}], "riroriro": [{"src": "photos/riroriro-2.jpg", "by": "Saryu Mae 前 朝琉", "lic": "CC BY", "obs": 251258746}, {"src": "photos/riroriro-3.jpg", "by": "Jacqui Geux", "lic": "CC BY", "obs": 19838797}, {"src": "photos/riroriro-4.jpg", "by": "Sam Moynan", "lic": "CC BY-NC", "obs": 342788211}], "piwakawaka": [{"src": "photos/piwakawaka-2.jpg", "by": "costerfamily", "lic": "CC BY-NC", "obs": 113627927}, {"src": "photos/piwakawaka-3.jpg", "by": "Jon Sullivan", "lic": "CC BY-NC", "obs": 271893135}], "karearea": [{"src": "photos/karearea-2.jpg", "by": "Sam Moynan", "lic": "CC BY-NC", "obs": 312621649}, {"src": "photos/karearea-3.jpg", "by": "Diana Stewart", "lic": "CC BY-NC", "obs": 120226022}, {"src": "photos/karearea-4.jpg", "by": "Noah Fenwick", "lic": "CC BY-NC", "obs": 161338617}], "korimako": [{"src": "photos/korimako-2.jpg", "by": "Alfie Benbow", "lic": "CC BY-NC", "obs": 230386105}, {"src": "photos/korimako-3.jpg", "by": "Gathadair", "lic": "CC BY-NC", "obs": 955774}], "tui": [{"src": "photos/tui-2.jpg", "by": "Jon Sullivan", "lic": "CC BY", "obs": 217856564}, {"src": "photos/tui-3.jpg", "by": "Saryu Mae 前 朝琉", "lic": "CC BY", "obs": 182288927}], "kotare": [{"src": "photos/kotare-2.jpg", "by": "Saryu Mae 前 朝琉", "lic": "CC BY", "obs": 259263405}, {"src": "photos/kotare-3.jpg", "by": "Alan Bell", "lic": "CC BY", "obs": 190970599}, {"src": "photos/kotare-4.jpg", "by": "Jacqui Geux", "lic": "CC BY", "obs": 28103314}], "kereru": [{"src": "photos/kereru-2.jpg", "by": "Saryu Mae 前 朝琉", "lic": "CC BY", "obs": 258457561}, {"src": "photos/kereru-3.jpg", "by": "Emma & Tom", "lic": "CC BY-NC", "obs": 45339972}, {"src": "photos/kereru-4.jpg", "by": "Tony Stoddard", "lic": "CC BY-NC", "obs": 17017128}]};
-BIRDS.forEach(b=>{b.photos=[b.photo,...(EXTRA[b.id]||[])]});
+const B=Object.fromEntries(window.LL_BIRDS.map(b=>[b.id,b]));
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let pi=0;
-function pcap(){const p=bird.photos[pi];$('pcap').innerHTML='Photo '+(pi+1)+' of '+bird.photos.length+': '+esc(p.by)+', '+p.lic+', <a href="https://www.inaturalist.org/observations/'+p.obs+'">iNaturalist observation '+p.obs+'</a>';document.querySelectorAll('#dots button').forEach((d,i)=>d.setAttribute('aria-current',i===pi))}
-function goPhoto(i){const s=$('slides');pi=(i+bird.photos.length)%bird.photos.length;s.scrollTo({left:pi*s.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});pcap()}
-const $=id=>document.getElementById(id);
-const audio=$('audio'),track=$('track'),scroller=$('scroller'),head=$('head'),seek=$('seek');
-let cur=null,zoom=1,dragging=false,raf=0;
-$('picker').innerHTML=BIRDS.map(b=>`<button role="tab" id="t-${b.id}" data-id="${b.id}" aria-selected="false" style="--c:${b.c}"><i></i>${b.m}<small>${b.e}</small></button>`).join('');
-$('yax').innerHTML=[10,8,6,4,2,0].map(k=>`<span style="top:${(1-k/10)*100}%">${k} kHz</span>`).join('')+'<b style="top:-2px;transform:translateX(-44px)">high</b><b style="bottom:-2px;transform:translateX(-44px)">low</b>';
-function fmt(t){return t.toFixed(1)+' s'}
-function marks(){
-  if(!cur||!scroller.clientWidth)return;
-  const W=scroller.clientWidth*zoom; track.style.width=W+'px';
-  const pxs=W/cur.dur, step=pxs>500?0.1:pxs>220?0.25:pxs>110?0.5:1;
-  let h='';[2,4,6,8].forEach(k=>h+=`<div class="grid" style="top:${(1-k/10)*100}%;height:0;top:calc(var(--h)*${1-k/10})"></div>`);
-  for(let t=0;t<=cur.dur+1e-6;t+=step){const v=Math.round(t*100)/100;h+=`<div class="tick" style="left:${v/cur.dur*100}%">${Number.isInteger(v)?v:v.toFixed(step<0.25?1:2).replace(/0$/,'')}</div>`}
-  $('marks').innerHTML=h; place(audio.currentTime||0,false);
-}
-function place(t,follow=true){
-  const f=Math.min(1,Math.max(0,t/cur.dur));
-  head.style.left=(f*100)+'%';
-  if(!dragging) seek.value=Math.round(f*1000);
-  $('time').textContent=fmt(f*cur.dur)+' / '+fmt(cur.dur);
-  if(follow&&zoom>1){const w=scroller.clientWidth,max=track.clientWidth-w;scroller.scrollLeft=Math.max(0,Math.min(max,f*track.clientWidth-w/2))}
-}
-function loop(){place(audio.currentTime);if(!audio.paused)raf=requestAnimationFrame(loop)}
-function setPlaying(p){$('ptext').textContent=p?'Pause':'Play';$('play').setAttribute('aria-label',p?'Pause':'Play');$('picon').innerHTML=p?'<path d="M4 3h4v14H4zM12 3h4v14h-4z"/>':'<path d="M5 3l12 7-12 7z"/>'}
-let bird=BIRDS[0],ci=0,mode='colour';try{mode=localStorage.getItem('seeBirdSongMode')||'colour'}catch(e){}
-function applyMode(){track.classList.toggle('colour',mode==='colour');document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));if(cur)$('spec').src=mode==='colour'?'specc/'+cur.file+'.jpg':'spec/'+cur.file+'.png'}
-function select(id,c=0){
-  bird=BIRDS.find(b=>b.id===id)||BIRDS[0];ci=Math.min(Math.max(0,c|0),bird.calls.length-1);
-  document.documentElement.style.setProperty('--bird',bird.c);
-  const call=bird.calls[ci];cur={...call,file:call.f||bird.id+'-'+(ci+1)};
-  audio.pause();audio.src='audio/'+cur.file+'.mp3';audio.playbackRate=rate();
-  applyMode();$('spec').alt='Spectrogram: '+(bird.e||bird.m)+', '+call.label;
-  $('mname').textContent=bird.m;$('ename').textContent=bird.e;$('sname').textContent=bird.s;
-  $('calls').innerHTML=bird.calls.map((c,i)=>`<button data-i="${i}" aria-pressed="${i===ci}">${c.label}</button>`).join('');
-  $('listen').textContent=call.listen;$('fact').textContent=bird.fact;
-  const ph=$('photo');ph.classList.toggle('has',!!bird.photo);$('stage').classList.toggle('withphoto',!!bird.photo);
-  if(bird.photo){const n=bird.photos.length;$('slides').innerHTML=bird.photos.map((p,i)=>`<img src="${p.src}" alt="${esc((bird.e||bird.m)+', photo '+(i+1)+' of '+n)}" loading="${i?'lazy':'eager'}">`).join('');$('dots').innerHTML=n>1?bird.photos.map((p,i)=>`<button aria-label="Photo ${i+1}" data-i="${i}"></button>`).join(''):'';$('pprev').hidden=$('pnext').hidden=n<2;$('slides').scrollLeft=0;pi=0;pcap()}
-  $('credit').innerHTML='Recording '+recLink(call)+' by '+call.by+', '+call.where+(call.url?'':' (xeno-canto, CC BY-NC-SA 4.0)')+'.';
-  document.querySelectorAll('#picker button').forEach(b=>b.setAttribute('aria-selected',b.dataset.id===bird.id));
-  setPlaying(false);scroller.scrollLeft=0;marks();place(0);
-  const h=bird.id+(ci?'-'+(ci+1):'');if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);
-}
-function recLink(c){return '<a href="'+(c.url||'https://xeno-canto.org/'+c.rec.slice(2))+'">'+c.rec+'</a>'}
-function showView(info){$('vBirds').hidden=info;$('vInfo').hidden=!info;$('navInfo').setAttribute('aria-current',info?'page':'false');$('navBirds').setAttribute('aria-current',info?'false':'page');if(info){audio.pause();window.scrollTo(0,0)}else requestAnimationFrame(marks)}
-function fromHash(){const h=location.hash;if(h==='#info'||h==='#more'){if(!cur){select(BIRDS[0].id);history.replaceState(null,'',h)}showView(true);if(h==='#more')requestAnimationFrame(()=>$('more').scrollIntoView());return}showView(false);const m=location.hash.slice(1).match(/^([a-z]+)(?:-(\d))?$/);select(m?m[1]:'',m&&m[2]?m[2]-1:0)}
-function rate(){return +document.querySelector('#speed [aria-pressed=true]').dataset.r}
-$('picker').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(b.dataset.id)});
-$('picker').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=BIRDS.indexOf(bird),n=(i+(e.key==='ArrowRight'?1:-1)+BIRDS.length)%BIRDS.length;select(BIRDS[n].id);$('t-'+BIRDS[n].id).focus()});
-$('play').addEventListener('click',()=>{if(audio.paused){if(audio.currentTime>=cur.dur-0.02)audio.currentTime=0;audio.play().catch(()=>{})}else audio.pause()});
-audio.addEventListener('play',()=>{setPlaying(true);cancelAnimationFrame(raf);loop()});
-audio.addEventListener('pause',()=>{setPlaying(false);place(audio.currentTime)});
-audio.addEventListener('ended',()=>{setPlaying(false);place(cur.dur)});
-audio.addEventListener('loadedmetadata',()=>{if(isFinite(audio.duration))cur.dur=Math.min(cur.dur,audio.duration)||cur.dur});
-seek.addEventListener('input',()=>{const t=seek.value/1000*cur.dur;audio.currentTime=t;place(t)});
-$('speed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#speed button').forEach(x=>x.setAttribute('aria-pressed',x===b));audio.playbackRate=+b.dataset.r;audio.preservesPitch=true});
-$('zoom').addEventListener('input',e=>{const f=(scroller.scrollLeft+scroller.clientWidth/2)/track.clientWidth;zoom=+e.target.value;marks();scroller.scrollLeft=f*track.clientWidth-scroller.clientWidth/2});
-function tAt(e){const r=track.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*cur.dur}
-track.addEventListener('pointerdown',e=>{dragging=true;track.setPointerCapture(e.pointerId);const t=tAt(e);audio.currentTime=t;place(t,false)});
-track.addEventListener('pointermove',e=>{if(!dragging)return;const t=tAt(e);audio.currentTime=t;place(t,false)});
-const end=()=>{dragging=false};track.addEventListener('pointerup',end);track.addEventListener('pointercancel',end);
-document.addEventListener('keydown',e=>{if(e.target.matches('input,button')&&e.key===' ')return;if(e.key===' '){e.preventDefault();$('play').click()}});
-const ro=new ResizeObserver(()=>marks());ro.observe(scroller);
-$('navBirds').addEventListener('click',e=>{e.preventDefault();location.hash=bird.id+(ci?'-'+(ci+1):'')});
-$('pprev').addEventListener('click',()=>goPhoto(pi-1));$('pnext').addEventListener('click',()=>goPhoto(pi+1));
-$('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goPhoto(+b.dataset.i)});
-$('slides').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();goPhoto(pi-1)}if(e.key==='ArrowRight'){e.preventDefault();goPhoto(pi+1)}});
-let st=0;$('slides').addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const s=$('slides');const i=Math.round(s.scrollLeft/Math.max(1,s.clientWidth));if(i!==pi){pi=i;pcap()}},80)});
-$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;try{localStorage.setItem('seeBirdSongMode',mode)}catch(e){}applyMode()});
-$('calls').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(bird.id,+b.dataset.i)});
-window.addEventListener('hashchange',fromHash);
-fromHash();
+document.getElementById('dots').innerHTML=window.LL_BIRDS.map(b=>`<i style="background:${b.c}" title="${esc(b.m)}"></i>`).join('');
+document.getElementById('cards').innerHTML=SETS.map(s=>`<a class="card" href="${s.slug}/">
+  <div class="pics">${s.pics.map(id=>`<img src="${B[id].photo.src}" alt="" loading="lazy">`).join('')}</div>
+  <div class="body"><h3>${esc(s.name)}</h3><p>${s.birds.length} birds · ${esc(s.blurb)}</p>
+  <div class="names">${s.birds.map(id=>`<span><i style="background:${B[id].c}"></i>${esc(B[id].m)}</span>`).join('')}</div></div></a>`).join('')
+ +`<div class="card soon">More places and bird sets coming.</div>`;
 }
 </script>
 </body>
