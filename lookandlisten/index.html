@@ -99,7 +99,7 @@ document.getElementById('cards').innerHTML=SETS.map(s=>`<a class="card" href="${
   <div class="pics">${s.pics.map(id=>`<img src="${B[id].photo.src}" alt="" loading="lazy">`).join('')}</div>
   <div class="body"><h3>${esc(s.name)}</h3><p>${s.birds.length} birds · ${esc(s.blurb)}</p>
   <div class="names">${s.birds.map(id=>`<span><i style="background:${B[id].c}"></i>${esc(B[id].m)}</span>`).join('')}</div></div></a>`).join('')
- +`<div class="card soon">More places and bird sets coming.</div>`;
+;
 }
 </script>
 </body>
