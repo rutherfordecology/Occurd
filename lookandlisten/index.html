@@ -32,10 +32,12 @@ llGo();addEventListener('hashchange',llGo);
 .hero .dots{display:flex;gap:10px;margin-top:22px;justify-content:flex-start}
 .hero .dots i{width:18px;height:18px;border-radius:99px;display:block}
 .strip{position:relative;margin-top:30px;height:clamp(120px,18vw,190px);border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
-.strip img{width:100%;height:100%;object-fit:cover;object-position:left;display:block}
-.strip .ph{position:absolute;top:0;bottom:0;left:0;border-left:3px solid #fff;animation:sweep 9s linear infinite}
+.strip img{width:100%;height:100%;object-fit:fill;display:block}
+.strip .ph{position:absolute;top:0;bottom:0;left:0;border-left:3px solid #fff;margin-left:-1.5px}
 .strip .ph::after{content:"";position:absolute;top:-2px;left:-10px;border:8px solid transparent;border-top:11px solid #fff}
-@keyframes sweep{from{left:0}to{left:100%}}
+.snd{position:absolute;right:12px;top:12px;width:48px;height:48px;border-radius:999px;border:0;background:rgba(22,37,24,.8);color:#fff;cursor:pointer;display:grid;place-items:center}
+.snd:hover{background:rgba(22,37,24,.95)}.snd svg{width:24px;height:24px}
+.snd[aria-pressed=true]{background:var(--brand);color:#162518}
 .sets h2{font-size:clamp(26px,3vw,34px);color:var(--brand);margin:0 0 16px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px}
 .card{display:block;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
@@ -61,7 +63,9 @@ llGo();addEventListener('hashchange',llGo);
   <h1>Look &amp; Listen</h1>
   <p class="tag">See and hear the songs of New Zealand birds.</p>
   <div class="dots" id="dots"></div>
-  <div class="strip" aria-hidden="true"><img src="specc/tui-1.jpg" alt=""><div class="ph"></div></div>
+  <div class="strip"><img src="specc/tui-1.jpg" alt="Spectrogram of a tūī song"><div class="ph" id="ph" aria-hidden="true"></div>
+    <button class="snd" id="snd" aria-pressed="false" aria-label="Turn sound on"></button>
+    <audio id="stripAudio" src="audio/tui-1.mp3" loop preload="none"></audio></div>
 </header>
 
 <section class="band sets">
@@ -100,6 +104,24 @@ document.getElementById('cards').innerHTML=SETS.map(s=>`<a class="card" href="${
   <div class="body"><h3>${esc(s.name)}</h3><p>${s.birds.length} birds · ${esc(s.blurb)}</p>
   <div class="names">${s.birds.map(id=>`<span><i style="background:${B[id].c}"></i>${esc(B[id].m)}</span>`).join('')}</div></div></a>`).join('')
 ;
+}
+
+/* Front-page strip: playhead sweeps silently; the speaker button plays the tūī song in time with it */
+{
+const a=document.getElementById('stripAudio'),ph=document.getElementById('ph'),btn=document.getElementById('snd');
+const OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>';
+const ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+let D=7.1,on=false,t0=performance.now();
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+a.addEventListener('loadedmetadata',()=>{if(isFinite(a.duration))D=a.duration});
+function frac(){return on&&!a.paused?(a.currentTime/(a.duration||D)):(still?0:(((performance.now()-t0)/1000)%D)/D)}
+function tick(){ph.style.left=(frac()*100)+'%';requestAnimationFrame(tick)}
+function set(v){on=v;btn.setAttribute('aria-pressed',v);btn.setAttribute('aria-label',v?'Turn sound off':'Turn sound on');btn.innerHTML=v?ON:OFF}
+btn.addEventListener('click',()=>{
+  if(!on){const f=frac();set(true);a.currentTime=0;a.play().then(()=>{a.currentTime=f*(a.duration||D)}).catch(()=>set(false))}
+  else{t0=performance.now()-a.currentTime*1000;a.pause();set(false)}
+});
+set(false);tick();
 }
 </script>
 </body>
