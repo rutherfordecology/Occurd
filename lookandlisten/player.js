@@ -45,7 +45,7 @@ function select(id,c=0){
   $('listen').textContent=call.listen;$('fact').textContent=bird.fact;
   const ph=$('photo');ph.classList.toggle('has',!!bird.photo);$('stage').classList.toggle('withphoto',!!bird.photo);
   if(bird.photo){const n=bird.photos.length;$('slides').innerHTML=bird.photos.map((p,i)=>`<img src="${BASE+p.src}" alt="${esc((bird.e||bird.m)+', photo '+(i+1)+' of '+n)}" loading="${i?'lazy':'eager'}">`).join('');$('dots').innerHTML=n>1?bird.photos.map((p,i)=>`<button aria-label="Photo ${i+1}" data-i="${i}"></button>`).join(''):'';$('pprev').hidden=$('pnext').hidden=n<2;$('slides').scrollLeft=0;pi=0;pcap()}
-  $('credit').innerHTML='Recording '+recLink(call)+' by '+call.by+', '+call.where+(call.url?'':' (xeno-canto, CC BY-NC-SA 4.0)')+'.';
+  $('credit').innerHTML=call.nocredit?'':'Recording '+recLink(call)+' by '+call.by+', '+call.where+(call.url?'':' (xeno-canto, CC BY-NC-SA 4.0)')+'.';
   document.querySelectorAll('#picker button').forEach(b=>b.setAttribute('aria-selected',b.dataset.id===bird.id));
   setPlaying(false);scroller.scrollLeft=0;marks();place(0);
   const h=bird.id+(ci?'-'+(ci+1):'');if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);

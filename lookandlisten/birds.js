@@ -29,7 +29,7 @@ window.LL_BIRDS=[
   fact:'Kārearea live only in New Zealand. They catch other birds in flight, and they will dive at people who come too close to their nest, calling "kek-kek-kek" as they go.',
   photo:{src:'photos/karearea.jpg',by:'Samuel Amaris',lic:'CC BY-NC',obs:207525593},
   calls:[
-   {label:'Call: kek-kek-kek',dur:10.5,rec:'YouTube 8YDjRaFESOI',url:'https://www.youtube.com/watch?v=8YDjRaFESOI',by:'YouTube video "Kārearea calling"',where:'licence to be confirmed',listen:'Listen for: bursts of loud, fast "kek-kek-kek". Each burst is a tall block made of many thin stripes, one for each kek.'}]},
+   {label:'Call: kek-kek-kek',dur:10.5,rec:'YouTube 8YDjRaFESOI',url:'https://www.youtube.com/watch?v=8YDjRaFESOI',by:'YouTube video "Kārearea calling"',where:'licence to be confirmed',nocredit:true,listen:'Listen for: bursts of loud, fast "kek-kek-kek". Each burst is a tall block made of many thin stripes, one for each kek.'}]},
  {id:'korimako',c:'#c9e34b',m:'Korimako',e:'bellbird',s:'Anthornis melanura',
   fact:'Korimako and tūī are cousins. Both are honeyeaters, with brush-tipped tongues for drinking nectar from flowers.',
   photo:{src:'photos/korimako.jpg',by:'Samuel Amaris',lic:'CC BY-NC',obs:230934845},
