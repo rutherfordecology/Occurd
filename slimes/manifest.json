@@ -1,0 +1,22 @@
+{
+  "name": "Slime Moulds Near Me",
+  "short_name": "Slime Moulds",
+  "description": "Find the slime moulds recorded near you anywhere in the world, and which of them turn up at this time of year.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#26341a",
+  "theme_color": "#26341a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
