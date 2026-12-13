@@ -800,10 +800,19 @@ function shareQuiz(e, url, name) {
   });
 }
 
+// The quiz library and leaderboards are kept by a Cloudflare Worker, whatdat-data. On localhost, one running there.
+const DATA_API = location.hostname === 'localhost' ? 'http://localhost:8797' : 'https://whatdat-data.rutherfordecology.workers.dev';
+async function dataApi(path, body) {
+  const r = await fetch(DATA_API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `error ${r.status}`);
+  return d;
+}
 async function loadLibrary() {
   try {
-    const r = await fetch(`quizzes.json?_=${Date.now()}`);
-    const d = await r.json();
+    let d;
+    try { d = await dataApi('/quizzes'); }
+    catch { d = await (await fetch('quizzes.json')).json(); } // the library as it was in December 2026
     const quizzes = d.quizzes || [];
     const groups = {};
     for (const q of quizzes) {

@@ -1,13 +1,23 @@
-// WhatDat? Quiz Engine v1.17
+// WhatDat? Quiz Engine v1.18
 // Shared engine for all quiz pages.
 // Each page calls: initEngine(config)
-const APP_VERSION = 'v1.17';
+const APP_VERSION = 'v1.18';
 window.__engineLoaded = true;
 
-const GH_TOKEN = ['github','pat','11CD5YDQQ0bj2y9dp1UI7X','dOQEr16i0xNnN8iEM3pVloK7E9YJz7sn81NGUBeUuF1QPSQ6QBCEJbLlREp'].join('_');
-const GH_REPO  = 'rutherfordecology/Occurd';
-const LB_FILE  = 'whatdat/leaderboard.json';
-const GH_FILE  = 'whatdat/quizzes.json';
+// The quiz library and leaderboards are kept by a Cloudflare Worker, whatdat-data. On localhost, one running there.
+const DATA_API = location.hostname === 'localhost' ? 'http://localhost:8797' : 'https://whatdat-data.rutherfordecology.workers.dev';
+async function dataApi(path, body) {
+  const r = await fetch(DATA_API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `error ${r.status}`);
+  return d;
+}
+const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+// A quiz's link as the library has it, and this place's name on the leaderboards (a board is this, _ and the mode)
+const libUrl = (u) => String(u).replace(/^https?:\/\/[^/]+/, 'https://occurd.rutherfordecology.co.nz').replace(/'/g, '%27');
+const lbPlace = () => CFG.placeId ? `${CFG.placeId}` : CFG.coordLat != null ? `coord_${CFG.coordLat.toFixed(3)}_${CFG.coordLng.toFixed(3)}` : '';
+const EDIT_KEYS = 'whatdat_edit_keys'; // { quiz link: key }, for renaming the quizzes added from this browser
+const editKeys = () => { try { return JSON.parse(localStorage.getItem(EDIT_KEYS)) || {}; } catch { return {}; } };
 
 const ISO_TO_COUNTRY = {
   'AF':'Afghanistan','AL':'Albania','DZ':'Algeria','AO':'Angola','AR':'Argentina',
@@ -634,27 +644,6 @@ async function saveToLibrary() {
   const saveBtn = document.getElementById('saveLibBtn');
   if (saveBtn) saveBtn.disabled = true;
   msg.style.color = '#2a7a58';
-  msg.textContent = 'Reading library...';
-
-  let sha, data;
-  try {
-    const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${GH_FILE}`, {
-      headers: { Authorization: `token ${GH_TOKEN}`, Accept: 'application/vnd.github.v3+json' }
-    });
-    if (!r.ok) throw new Error(`GitHub read ${r.status}`);
-    const d = await r.json();
-    sha  = d.sha;
-    data = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g, '')))).replace(/^﻿/, ''));
-  } catch (e) {
-    msg.style.color = '#8a2c2c';
-    msg.textContent = `Read failed: ${e.message}`;
-    if (saveBtn) saveBtn.disabled = false;
-    return;
-  }
-
-  const alreadySaved = isQuizAlreadyInLibrary(data);
-  if (alreadySaved) { msg.textContent = 'Already in the library!'; return; }
-
   msg.textContent = 'Fetching location info...';
   let continent = 'Other', country = CFG.placeName, photoTaxon = null, lat = null, lng = null;
 
@@ -726,30 +715,17 @@ async function saveToLibrary() {
     ? `quiz.html?place_id=${CFG.placeId}&place_name=${encodeURIComponent(CFG.placeName)}`
     : `quiz.html?lat=${CFG.coordLat}&lng=${CFG.coordLng}&place_name=${encodeURIComponent(CFG.placeName)}${CFG.coordCC?'&country_code='+CFG.coordCC:''}`);
 
-  const quizEntry = {
-    name: quizLabel, continent, country, description: quizLabel,
-    type: CFG.shareUrl ? 'list' : 'dynamic',
-    url: quizUrl,
-    ...(CFG.placeId ? { place_id: Number(CFG.placeId) } : {}),
-    ...(CFG.coordLat ? { coord_lat: CFG.coordLat, coord_lng: CFG.coordLng } : {}),
-    photo_taxon: photoTaxon, lat, lng,
-    added: new Date().toISOString().split('T')[0],
-  };
-  data.quizzes.push(quizEntry);
-
   try {
-    const body = JSON.stringify({
-      message: `Add ${quizLabel} to WhatDat quiz library`,
-      sha,
-      content: btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2)))),
+    const saved = await dataApi('/quizzes', {
+      name: quizLabel, continent, country, type: CFG.shareUrl ? 'list' : 'dynamic', url: libUrl(quizUrl),
+      ...(CFG.placeId ? { place_id: Number(CFG.placeId) } : {}),
+      ...(CFG.coordLat != null ? { coord_lat: CFG.coordLat, coord_lng: CFG.coordLng } : {}),
+      photo_taxon: photoTaxon, lat, lng,
     });
-    const putR = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${GH_FILE}`, {
-      method: 'PUT',
-      headers: { Authorization: `token ${GH_TOKEN}`, Accept: 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
-      body,
-    });
-    if (!putR.ok) throw new Error(`GitHub write ${putR.status}`);
-    msg.innerHTML = '&#10003; Added to library! Will appear in ~1 minute.';
+    if (saved.key) try { localStorage.setItem(EDIT_KEYS, JSON.stringify({ ...editKeys(), [saved.added.url]: saved.key })); } catch {}
+    _inLibrary = true;
+    if (CFG.coordLat == null && lat != null) { CFG.coordLat = lat; CFG.coordLng = lng; } // where its leaderboard is
+    msg.textContent = saved.already ? 'Already in the library!' : '✓ Added to library!';
     if (saveBtn) saveBtn.style.display = 'none';
     lockQuizName();
     unlockLeaderboard();
@@ -839,55 +815,32 @@ function findLibraryEntryIndex(data) {
     return data.quizzes.findIndex(q => String(q.place_id) === String(CFG.placeId));
   }
   if (CFG.shareUrl) {
-    return data.quizzes.findIndex(q => q.url === CFG.shareUrl);
+    return data.quizzes.findIndex(q => libUrl(q.url) === libUrl(CFG.shareUrl));
   }
   if (CFG.coordLat == null) return -1;
   return data.quizzes.findIndex(q => q.coord_lat != null &&
     Math.abs(q.coord_lat - CFG.coordLat) < 0.001 && Math.abs(q.coord_lng - CFG.coordLng) < 0.001);
 }
-function isQuizAlreadyInLibrary(data) { return findLibraryEntryIndex(data) !== -1; }
 
 // Renaming a quiz that's already saved (saveLibSection is hidden once
-// _inLibrary is true, so the only way to persist a rename at that point is
-// to push the new name straight to the library file).
+// _inLibrary is true). Only the browser that added it has the key to; for
+// anyone else the new name is just for their own game.
 async function syncLibraryName(newName) {
   if (_inLibrary !== true) return;
   try {
-    const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${GH_FILE}`, {
-      headers: { Authorization: `token ${GH_TOKEN}`, Accept: 'application/vnd.github.v3+json' }
-    });
-    if (!r.ok) return;
-    const d = await r.json();
-    const sha = d.sha;
-    const data = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g, '')))).replace(/^﻿/, ''));
-    const idx = findLibraryEntryIndex(data);
-    if (idx === -1) return;
-    if (data.quizzes[idx].name === newName && data.quizzes[idx].description === newName) return;
-    data.quizzes[idx].name = newName;
-    data.quizzes[idx].description = newName;
-    const body = JSON.stringify({
-      message: `Rename quiz to ${newName}`,
-      sha,
-      content: btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2)))),
-    });
-    await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${GH_FILE}`, {
-      method: 'PUT',
-      headers: { Authorization: `token ${GH_TOKEN}`, Accept: 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
-      body,
-    });
-  } catch {}
+    const { quizzes } = await dataApi('/quizzes');
+    const q = quizzes[findLibraryEntryIndex({ quizzes })], key = q && editKeys()[q.url];
+    if (key && q.name !== newName) await dataApi('/quizzes/rename', { url: q.url, name: newName, key });
+  } catch (e) { console.warn('rename', e.message); }
 }
 
 async function checkInLibrary() {
   try {
-    const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${GH_FILE}`, {
-      headers: { Authorization: `token ${GH_TOKEN}`, Accept: 'application/vnd.github.v3+json' }
-    });
-    if (!r.ok) return;
-    const d = await r.json();
-    const data = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g, '')))).replace(/^﻿/, ''));
-    const alreadyIn = isQuizAlreadyInLibrary(data);
-    if (alreadyIn) {
+    const data = await dataApi('/quizzes');
+    const entry = data.quizzes[findLibraryEntryIndex(data)];
+    if (entry) {
+      // A list quiz opened from its link doesn't know where it is; its leaderboard goes by that
+      if (!CFG.placeId && CFG.coordLat == null) { CFG.coordLat = entry.coord_lat ?? entry.lat; CFG.coordLng = entry.coord_lng ?? entry.lng; }
       _inLibrary = true;
       unlockLeaderboard();
     } else {
@@ -1351,29 +1304,20 @@ function copyShareUrl(btn) {
 }
 
 // ── Leaderboard ───────────────────────────────────────────────────────────
-async function readLB() {
-  const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${LB_FILE}`, {
-    headers: { Authorization: `token ${GH_TOKEN}`, Accept: 'application/vnd.github.v3+json' }
-  });
-  if (!r.ok) return { sha: null, data: { boards: {} } };
-  const d = await r.json();
-  const data = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))).replace(/^﻿/,''));
-  return { sha: d.sha, data };
-}
-
 async function loadLeaderboard() {
   const board = document.getElementById('lbBoard');
   if (!board) return;
   try {
-    const { data } = await readLB();
-    const key = CFG.placeId ? `${CFG.placeId}_${state.mode}` : `coord_${CFG.coordLat.toFixed(3)}_${CFG.coordLng.toFixed(3)}_${state.mode}`;
+    if (!lbPlace()) return;
+    const data = await dataApi(`/scores?place=${lbPlace()}`);
+    const key = `${lbPlace()}_${state.mode}`;
     const entries = (data.boards?.[key] || []).slice(0, 10);
     if (!entries.length) { board.innerHTML = ''; return; }
     const modeLabel = state.mode==='complete'?'Complete':state.mode==='hard'?'Recorder':state.mode==='rarity'?'Rarity':'Common';
     board.innerHTML = `<div class="lb-title">${icon('award',{size:14})} Leaderboard — ${CFG.placeName} · ${modeLabel}</div>` +
       entries.map((e, i) => `<div class="lb-row-item">
         <span class="lb-rank">${i + 1}</span>
-        <span class="lb-name">${e.name}</span>
+        <span class="lb-name">${escHtml(e.name)}</span>
         <span class="lb-score">${e.pts ?? e.score} pts / ${e.score} species</span>
         <span class="lb-date">${e.date}</span>
       </div>`).join('');
@@ -1388,28 +1332,7 @@ async function submitScore() {
   if (!name) { if (msgEl) { msgEl.style.color='#8a2c2c'; msgEl.textContent='Please enter your name.'; } return; }
   if (msgEl) { msgEl.style.color='#2a7a58'; msgEl.textContent='Saving...'; }
   try {
-    const { sha, data } = await readLB();
-    if (!data.boards) data.boards = {};
-    const key = CFG.placeId ? `${CFG.placeId}_${state.mode}` : `coord_${CFG.coordLat.toFixed(3)}_${CFG.coordLng.toFixed(3)}_${state.mode}`;
-    if (!data.boards[key]) data.boards[key] = [];
-    data.boards[key].push({ name, score: state.totalSeen, pts: state.totalCorrect, date: new Date().toISOString().split('T')[0] });
-    data.boards[key].sort((a, b) => (b.pts ?? 0) - (a.pts ?? 0) || (a.score ?? 0) - (b.score ?? 0));
-    data.boards[key] = data.boards[key].slice(0, 10);
-    const body = JSON.stringify({
-      message: `Leaderboard: ${name} scored ${state.totalCorrect} pts at ${CFG.placeName}`,
-      sha: sha || undefined,
-      content: btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2)))),
-    });
-    const putR = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${LB_FILE}`, {
-      method: 'PUT',
-      headers: { Authorization: `token ${GH_TOKEN}`, Accept: 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
-      body,
-    });
-    if (putR.status === 409) {
-      if (msgEl) { msgEl.style.color='#8a6020'; msgEl.textContent='Someone else just submitted — try again in a moment.'; }
-      return;
-    }
-    if (!putR.ok) throw new Error(`GitHub write ${putR.status}`);
+    await dataApi('/scores', { board: `${lbPlace()}_${state.mode}`, name, score: state.totalSeen, pts: state.totalCorrect });
     if (entry) entry.style.display = 'none';
     loadLeaderboard();
   } catch (e) {
@@ -1427,17 +1350,17 @@ async function toggleIntroLeaderboard() {
   introLbLoaded = true;
   panel.innerHTML = '<p style="text-align:center;color:#9b9890;font-size:0.85rem">Loading…</p>';
   try {
-    const { data } = await readLB();
+    const data = lbPlace() ? await dataApi(`/scores?place=${lbPlace()}`) : {};
     const MODES = [{key:'easy',label:'Common'},{key:'hard',label:'Recorder'},{key:'complete',label:'Complete'},{key:'rarity',label:'Rarity'}];
     const html = MODES.map(({key, label}) => {
-      const lbKey = CFG.placeId ? `${CFG.placeId}_${key}` : `coord_${CFG.coordLat.toFixed(3)}_${CFG.coordLng.toFixed(3)}_${key}`;
+      const lbKey = `${lbPlace()}_${key}`;
       const entries = data.boards?.[lbKey] || [];
       if (!entries.length) return '';
       return `<div style="margin-bottom:14px">
         <div class="lb-title" style="margin-bottom:6px">${icon('award',{size:14})} ${label}</div>
         ${entries.map((e,i) => `<div class="lb-row-item">
           <span class="lb-rank">${i+1}</span>
-          <span class="lb-name">${e.name}</span>
+          <span class="lb-name">${escHtml(e.name)}</span>
           <span class="lb-score">${e.pts ?? e.score} pts / ${e.score} species</span>
           <span class="lb-date">${e.date}</span>
         </div>`).join('')}
